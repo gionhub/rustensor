@@ -10,7 +10,9 @@ pub mod checkpoint;
 pub mod error;
 pub mod format;
 pub mod metadata;
+pub mod reader;
 pub mod weights;
+pub mod writer;
 
 pub use crate::checkpoint::{MAX_LAYER_COUNT, ModelCheckpoint};
 pub use crate::error::{Result, RustensorError};
@@ -18,7 +20,9 @@ pub use crate::format::{
     CHECKSUM_SIZE, FORMAT_VERSION, HEADER_SIZE, MAGIC_BYTES, MAX_PAYLOAD_SIZE, RtenHeader,
 };
 pub use crate::metadata::ModelMetadata;
+pub use crate::reader::load_checkpoint;
 pub use crate::weights::{MAX_DIMENSIONS, TensorDType, TensorData, WeightLayer};
+pub use crate::writer::save_checkpoint;
 
 pub const CRATE_NAME: &str = "rustensor";
 

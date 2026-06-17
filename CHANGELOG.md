@@ -1,4 +1,24 @@
-# Changelog
+﻿# Changelog
+
+## 0.1.0 - Phase 03
+
+### Added
+
+- `save_checkpoint` public API.
+- `load_checkpoint` public API.
+- `postcard` dependency with `use-std` feature.
+- Postcard-based payload serialization.
+- Defensive `.rten` file reader.
+- Payload length validation against the real file size.
+- Reserved checksum zero validation for Phase 03.
+- Round-trip checkpoint I/O tests.
+- Reader error tests for truncated files, invalid magic bytes, unsupported versions, invalid flags, mismatched payload length, invalid payload codec and non-zero reserved checksum.
+- Header test confirming that Phase 03 writes RTEN files with a zero reserved checksum.
+
+### Scope
+
+- This phase implements `.rten` file writing and reading with a reserved zero checksum.
+- This phase does not implement SHA-256 integrity yet.
 
 ## 0.1.0 - Phase 02
 
