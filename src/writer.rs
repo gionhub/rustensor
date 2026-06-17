@@ -1,6 +1,11 @@
-﻿use crate::checkpoint::ModelCheckpoint;
+﻿//! RTEN file writer.
+//!
+//! This module validates, serializes and writes checkpoints into `.rten` files.
+
+use crate::checkpoint::ModelCheckpoint;
 use crate::error::{Result, RustensorError};
-use crate::format::{CHECKSUM_SIZE, HEADER_SIZE, MAX_PAYLOAD_SIZE, RtenHeader};
+use crate::format::{HEADER_SIZE, MAX_PAYLOAD_SIZE, RtenHeader};
+use crate::integrity::sha256_payload;
 use std::path::Path;
 
 pub fn save_checkpoint(path: impl AsRef<Path>, checkpoint: &ModelCheckpoint) -> Result<()> {
@@ -18,9 +23,7 @@ pub fn save_checkpoint(path: impl AsRef<Path>, checkpoint: &ModelCheckpoint) -> 
         });
     }
 
-    // Phase 03: checksum is reserved and must be zero.
-    // Phase 04 will replace this value with SHA-256(payload).
-    let checksum = [0u8; CHECKSUM_SIZE];
+    let checksum = sha256_payload(&payload);
     let header = RtenHeader::new(payload_length, checksum)?;
     let header_bytes = header.encode()?;
 

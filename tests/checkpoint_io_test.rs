@@ -67,7 +67,8 @@ fn save_rejects_invalid_checkpoint() {
 
 #[test]
 fn load_rejects_truncated_file() {
-    let path = unique_temp_path("truncated");
+    let path = unique_temp_path("truncated_file");
+
     std::fs::write(&path, b"RTEN").unwrap();
 
     let error = load_checkpoint(&path).unwrap_err();
@@ -150,7 +151,7 @@ fn load_rejects_mismatched_payload_length() {
 }
 
 #[test]
-fn load_rejects_non_zero_reserved_checksum() {
+fn load_rejects_tampered_checksum() {
     let path = unique_temp_path("non_zero_checksum");
     let checkpoint = sample_checkpoint();
 
@@ -163,7 +164,7 @@ fn load_rejects_non_zero_reserved_checksum() {
 
     let error = load_checkpoint(&path).unwrap_err();
 
-    assert!(matches!(error, RustensorError::InvalidHeader));
+    assert!(matches!(error, RustensorError::ChecksumMismatch));
 
     let _ = std::fs::remove_file(path);
 }
@@ -176,14 +177,15 @@ fn load_rejects_invalid_payload_codec() {
     save_checkpoint(&path, &checkpoint).unwrap();
 
     let mut bytes = std::fs::read(&path).unwrap();
-    bytes[HEADER_SIZE] = bytes[HEADER_SIZE].wrapping_add(1);
+    bytes[HEADER_SIZE] ^= 0xFF;
     std::fs::write(&path, bytes).unwrap();
 
     let error = load_checkpoint(&path).unwrap_err();
 
     assert!(matches!(
         error,
-        RustensorError::DecodeError(_)
+        RustensorError::ChecksumMismatch
+            | RustensorError::DecodeError(_)
             | RustensorError::InvalidMetadata { .. }
             | RustensorError::InvalidTensorDataLength { .. }
     ));
@@ -192,8 +194,8 @@ fn load_rejects_invalid_payload_codec() {
 }
 
 #[test]
-fn save_writes_rten_header_with_zero_reserved_checksum() {
-    let path = unique_temp_path("zero_reserved_checksum");
+fn save_writes_rten_header_with_real_checksum() {
+    let path = unique_temp_path("real_checksum");
     let checkpoint = sample_checkpoint();
 
     save_checkpoint(&path, &checkpoint).unwrap();
@@ -202,7 +204,7 @@ fn save_writes_rten_header_with_zero_reserved_checksum() {
 
     assert!(bytes.len() > HEADER_SIZE);
     assert_eq!(&bytes[0..4], b"RTEN");
-    assert_eq!(
+    assert_ne!(
         &bytes[HEADER_SIZE - CHECKSUM_SIZE..HEADER_SIZE],
         [0u8; CHECKSUM_SIZE]
     );

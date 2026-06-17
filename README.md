@@ -6,7 +6,7 @@
 [![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
 [![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#scope-en)
 [![Release](https://img.shields.io/badge/Release-0.1.0-2ea44f?style=for-the-badge)](#status-en)
-[![Phase](https://img.shields.io/badge/Phase-03_RTEN_Read_Write-5f4b8b?style=for-the-badge)](#status-en)
+[![Phase](https://img.shields.io/badge/Phase-04_SHA256_Integrity-5f4b8b?style=for-the-badge)](#status-en)
 [![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-green?style=for-the-badge)](#license-en)
 
 <h1 align="center">rustensor</h1>
@@ -64,13 +64,13 @@
 
 ### Status
 
-Release 0.1.0 is currently in Phase 03.
+Release 0.1.0 is currently in Phase 04.
 
-Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 added the in-memory checkpoint data model. Phase 03 adds real `.rten` file writing and reading.
+Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 added the in-memory checkpoint data model. Phase 03 added real `.rten` file writing and reading. Phase 04 added SHA-256 payload integrity verification.
 
-At this stage, rustensor can build and validate model metadata, F32 tensor weight layers, complete in-memory checkpoints, write `.rten` files and read them back through a defensive loader.
+At this stage, rustensor can build and validate model metadata, F32 tensor weight layers, complete in-memory checkpoints, write `.rten` files and read them back through a defensive loader that verifies the SHA-256 checksum before deserializing the payload.
 
-Phase 03 does not implement SHA-256 integrity yet. The checksum field is reserved and must contain 32 zero bytes. Phase 04 will replace this reserved value with a real SHA-256 checksum over the payload.
+Phase 04 replaced the reserved zero checksum from Phase 03 with a real SHA-256 checksum calculated over the serialized payload.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -140,14 +140,23 @@ Implemented in Phase 03:
 - Fixed 48-byte RTEN header reuse for file writing.
 - Defensive header decoding through `RtenHeader::decode()`.
 - Payload length validation against the real file size.
-- Reserved checksum validation: checksum must be zero in Phase 03.
+- Phase 03 originally validated the reserved checksum field before SHA-256 integrity was added.
 - Checkpoint validation before writing.
 - Checkpoint validation after reading and decoding.
 - 10 checkpoint I/O tests.
 
+Implemented in Phase 04:
+
+- SHA-256 checksum calculation over the serialized payload.
+- Real checksum writing in `.rten` headers.
+- Checksum verification before payload deserialization.
+- Manual SHA-256 hex formatting without external `hex` dependency.
+- Constant-time style checksum comparison without external dependency.
+- Defensive corruption and truncation tests.
+- 12 integrity tests.
+- Documentation that integrity is not authenticity.
 Planned for future phases:
 
-- SHA-256 checksum calculation and verification.
 - Public QA evidence.
 - GitHub Actions CI.
 - crates.io release preparation.
@@ -156,6 +165,22 @@ Planned for future phases:
 
 ---
 
+
+---
+
+<a id="integrity-verification-en"></a>
+
+### Integrity verification
+
+rustensor stores a SHA-256 checksum of the serialized payload in the `.rten` header.
+
+The checksum is calculated only over the payload, not over the header. This avoids circular hashing and keeps the fixed header parseable before reading the full payload.
+
+SHA-256 integrity verification detects accidental corruption or unintended modification. It is not a digital signature and does not prove file authenticity.
+
+For authenticity, a future design would require HMAC, digital signatures or another trust mechanism outside the current v0.1.0 scope.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 <a id="what-rustensor-does-not-do-en"></a>
 
 ### What rustensor does not do
@@ -178,7 +203,7 @@ In version 0.1.0, it does not:
 - provide HMAC or digital signatures;
 - provide automatic PyTorch compatibility.
 
-Integrity is planned for the format, but authenticity is out of scope for v0.1.0.
+Integrity verification is implemented with SHA-256 over the payload, but authenticity remains out of scope for v0.1.0.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -329,7 +354,8 @@ Current test groups:
 | Phase 00 | 2 | Crate smoke tests. |
 | Phase 01 | 15 | RTEN header identity, encode/decode and defensive validation. |
 | Phase 02 | 15 | Metadata, F32 layers, shapes, tensor data, duplicates and layer limit. |
-| Phase 03 | 10 | RTEN file round-trip, defensive reader checks and reserved checksum validation. |
+| Phase 03 | 10 | RTEN file round-trip, defensive reader checks and reserved checksum validation before Phase 04. |
+| Phase 04 | 12 | SHA-256 integrity helpers, checksum verification, corruption and truncation tests. |
 
 Planned total for the project:
 
@@ -370,7 +396,7 @@ Planned total for the project:
 
 ### Future release checklist
 
-Not required for Phase 03 closure, but planned for a future release:
+Not required for Phase 04 closure, but planned for a future release:
 
 - README complete.
 - CHANGELOG updated.
@@ -441,13 +467,13 @@ Technical Lead:
 
 ### Estado
 
-Release 0.1.0 se encuentra actualmente en Fase 03.
+Release 0.1.0 se encuentra actualmente en Fase 04.
 
-La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrego el modelo de datos del checkpoint en memoria. La Fase 03 agrega escritura y lectura real de archivos `.rten`.
+La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrego el modelo de datos del checkpoint en memoria. La Fase 03 agrego escritura y lectura real de archivos `.rten`. La Fase 04 agrego verificacion de integridad SHA-256 sobre el payload.
 
-En este punto, rustensor puede construir y validar metadata de modelo, capas de pesos tensoriales F32, checkpoints completos en memoria, escribir archivos `.rten` y leerlos nuevamente mediante un loader defensivo.
+En este punto, rustensor puede construir y validar metadata de modelo, capas de pesos tensoriales F32, checkpoints completos en memoria, escribir archivos `.rten` y leerlos nuevamente mediante un loader defensivo que verifica el checksum SHA-256 antes de deserializar el payload.
 
-La Fase 03 no implementa integridad SHA-256 todavia. El campo checksum queda reservado y debe contener 32 bytes en cero. La Fase 04 reemplazara este valor reservado por un checksum SHA-256 real sobre el payload.
+La Fase 04 reemplazo el checksum reservado en cero de la Fase 03 por un checksum SHA-256 real calculado sobre el payload serializado.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -517,14 +543,23 @@ Implementado en Fase 03:
 - Reutilizacion del header RTEN fijo de 48 bytes para escritura.
 - Decodificacion defensiva del header mediante `RtenHeader::decode()`.
 - Validacion de payload length contra el tamano real del archivo.
-- Validacion de checksum reservado: debe ser cero en Fase 03.
+- En Fase 03 se validaba el campo checksum reservado antes de agregar integridad SHA-256.
 - Validacion del checkpoint antes de escribir.
 - Validacion del checkpoint despues de leer y decodificar.
 - 10 tests de I/O de checkpoint.
 
+Implementado en Fase 04:
+
+- Calculo de checksum SHA-256 sobre el payload serializado.
+- Escritura de checksum real en headers `.rten`.
+- Verificacion del checksum antes de deserializar el payload.
+- Formato hexadecimal SHA-256 manual sin dependencia externa `hex`.
+- Comparacion de checksum estilo constante sin dependencia externa.
+- Pruebas defensivas de corrupcion y truncamiento.
+- 12 tests de integridad.
+- Documentacion de que integridad no es autenticidad.
 Planificado para fases futuras:
 
-- Calculo y verificacion SHA-256.
 - Evidencia publica de QA.
 - GitHub Actions CI.
 - Preparacion de release crates.io.
@@ -533,6 +568,22 @@ Planificado para fases futuras:
 
 ---
 
+
+---
+
+<a id="verificacion-de-integridad-es"></a>
+
+### Verificacion de integridad
+
+rustensor almacena un checksum SHA-256 del payload serializado dentro del header `.rten`.
+
+El checksum se calcula solamente sobre el payload, no sobre el header. Esto evita hashing circular y permite interpretar el header fijo antes de leer el payload completo.
+
+La verificacion de integridad SHA-256 detecta corrupcion accidental o modificacion no intencional. No es una firma digital y no prueba la autenticidad del archivo.
+
+Para autenticidad, un diseno futuro requeriria HMAC, firmas digitales u otro mecanismo de confianza fuera del alcance actual de v0.1.0.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 <a id="lo-que-rustensor-no-hace-es"></a>
 
 ### Lo que rustensor no hace
@@ -555,7 +606,7 @@ En version 0.1.0, no hace:
 - HMAC o firmas digitales;
 - compatibilidad automatica con PyTorch.
 
-La integridad esta planificada para el formato, pero la autenticidad queda fuera del alcance de v0.1.0.
+La verificacion de integridad esta implementada con SHA-256 sobre el payload, pero la autenticidad queda fuera del alcance de v0.1.0.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -706,7 +757,8 @@ Grupos actuales de pruebas:
 | Fase 00 | 2 | Smoke tests del crate. |
 | Fase 01 | 15 | Identidad del header RTEN, encode/decode y validacion defensiva. |
 | Fase 02 | 15 | Metadata, capas F32, shapes, datos tensoriales, duplicados y limite de capas. |
-| Fase 03 | 10 | Round-trip de archivos RTEN, validaciones defensivas del reader y checksum reservado. |
+| Fase 03 | 10 | Round-trip de archivos RTEN, validaciones defensivas del reader y checksum reservado antes de Fase 04. |
+| Fase 04 | 12 | Helpers SHA-256, verificacion de checksum, corrupcion y truncamiento. |
 
 Total planificado para el proyecto:
 
@@ -787,3 +839,4 @@ Responsable tecnico:
     Tipo de proyecto: Crate Rust de portafolio tecnico profesional
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+

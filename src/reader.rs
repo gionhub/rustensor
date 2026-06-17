@@ -1,6 +1,12 @@
-﻿use crate::checkpoint::ModelCheckpoint;
+﻿//! RTEN file reader.
+//!
+//! This module reads `.rten` files defensively, validates the header,
+//! verifies payload integrity and decodes checkpoints.
+
+use crate::checkpoint::ModelCheckpoint;
 use crate::error::{Result, RustensorError};
-use crate::format::{CHECKSUM_SIZE, HEADER_SIZE, RtenHeader};
+use crate::format::{HEADER_SIZE, RtenHeader};
+use crate::integrity::verify_checksum;
 use std::path::Path;
 
 pub fn load_checkpoint(path: impl AsRef<Path>) -> Result<ModelCheckpoint> {
@@ -12,12 +18,6 @@ pub fn load_checkpoint(path: impl AsRef<Path>) -> Result<ModelCheckpoint> {
 
     let header = RtenHeader::decode(&bytes[..HEADER_SIZE])?;
 
-    // Phase 03: checksum is reserved and must be zero.
-    // Phase 04 will replace this validation with SHA-256(payload).
-    if header.checksum != [0u8; CHECKSUM_SIZE] {
-        return Err(RustensorError::InvalidHeader);
-    }
-
     let found_payload_length = (bytes.len() - HEADER_SIZE) as u64;
 
     if found_payload_length != header.payload_length {
@@ -28,6 +28,8 @@ pub fn load_checkpoint(path: impl AsRef<Path>) -> Result<ModelCheckpoint> {
     }
 
     let payload = &bytes[HEADER_SIZE..];
+
+    verify_checksum(payload, &header.checksum)?;
 
     let checkpoint: ModelCheckpoint = postcard::from_bytes(payload)
         .map_err(|error| RustensorError::DecodeError(error.to_string()))?;

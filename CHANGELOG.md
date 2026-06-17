@@ -1,5 +1,26 @@
 ﻿# Changelog
 
+## 0.1.0 - Phase 04
+
+### Added
+
+- Added SHA-256 payload integrity verification.
+- Added checksum writing in `.rten` headers.
+- Added checksum verification during checkpoint loading.
+- Added manual SHA-256 hex formatting without external `hex` dependency.
+- Added constant-time style checksum comparison without external dependency.
+- Added corruption and truncation tests for `.rten` files.
+
+### Changed
+
+- Replaced the Phase 03 reserved zero checksum with a real SHA-256 checksum over the serialized payload.
+- Updated checkpoint I/O tests to expect defensive integrity verification before payload decoding.
+
+### Security
+
+- Documented that SHA-256 detects accidental corruption or unintended modification.
+- Documented that SHA-256 is not a digital signature and does not prove file authenticity.
+
 ## 0.1.0 - Phase 03
 
 ### Added
@@ -77,3 +98,4 @@
 - Minimal public crate API.
 - Smoke tests.
 - Local Git identity verification step.
+

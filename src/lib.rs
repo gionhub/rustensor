@@ -9,6 +9,7 @@
 pub mod checkpoint;
 pub mod error;
 pub mod format;
+pub mod integrity;
 pub mod metadata;
 pub mod reader;
 pub mod weights;
@@ -39,3 +40,5 @@ mod tests {
         assert_eq!(crate_name(), "rustensor");
     }
 }
+
+pub use crate::integrity::{sha256_hex, sha256_payload, verify_checksum};
