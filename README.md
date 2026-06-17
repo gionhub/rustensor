@@ -6,7 +6,7 @@
 [![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
 [![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#scope-en)
 [![Release](https://img.shields.io/badge/Release-0.1.0-2ea44f?style=for-the-badge)](#status-en)
-[![Phase](https://img.shields.io/badge/Phase-01_RTEN_Header-5f4b8b?style=for-the-badge)](#status-en)
+[![Phase](https://img.shields.io/badge/Phase-02_Checkpoint_Model-5f4b8b?style=for-the-badge)](#status-en)
 [![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-green?style=for-the-badge)](#license-en)
 
 <h1 align="center">rustensor</h1>
@@ -78,15 +78,15 @@
 
 ### Status
 
-Release 0.1.0 is currently in Phase 01.
+Release 0.1.0 is currently in Phase 02.
 
-This phase defines the initial binary identity of the `.rten` format through a fixed 48-byte header, RTEN magic bytes, format version, reserved flags, payload length, stored checksum field and defensive header encode/decode.
+Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 adds the in-memory checkpoint data model.
 
-At this stage, rustensor implements the initial 48-byte `.rten` header identity, but does not yet implement checkpoint serialization, file reading, file writing or SHA-256 integrity verification.
+At this stage, rustensor can build and validate model metadata, F32 tensor weight layers and complete in-memory checkpoints. It does not yet write `.rten` files, read `.rten` files, serialize payloads or verify SHA-256 integrity.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
----
 
+---
 <a id="scope-en"></a>
 
 ### Scope
@@ -133,11 +133,18 @@ Implemented in Phase 01:
 - Defensive validation for invalid magic bytes, unsupported versions, non-zero flags and oversized payloads.
 - Header round-trip tests.
 
+Implemented in Phase 02:
+
+- `serde` derive support for checkpoint data structures.
+- `ModelMetadata` for model name, architecture, model version, optional fields and deterministic extra metadata.
+- `TensorDType::F32`.
+- `TensorData::F32(Vec<f32>)`.
+- `WeightLayer` with shape and tensor data validation.
+- `ModelCheckpoint` with metadata, layers, duplicate-name validation and maximum layer count validation.
+- 15 checkpoint model tests.
+
 Planned for future phases:
 
-- Model metadata.
-- Tensor weight layers.
-- Checkpoint validation.
 - Payload serialization.
 - Save and load API.
 - SHA-256 checksum calculation and verification.
@@ -146,8 +153,8 @@ Planned for future phases:
 - crates.io release preparation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
----
 
+---
 <a id="what-rustensor-does-not-do-en"></a>
 
 ### What rustensor does not do
@@ -180,12 +187,26 @@ Integrity is planned for the format, but authenticity is out of scope for v0.1.0
 
 ### Current public API
 
-Phase 00 exposes only a minimal smoke API:
+Phase 02 exposes the in-memory checkpoint model and the RTEN header identity.
 
 ```rust
-use rustensor::crate_name;
+use rustensor::{ModelCheckpoint, ModelMetadata, WeightLayer};
 
-assert_eq!(crate_name(), "rustensor");
+fn main() -> rustensor::Result<()> {
+    let metadata = ModelMetadata::new("demo-model", "linear", "0.1.0")?;
+
+    let layer = WeightLayer::f32(
+        "linear.weight",
+        vec![2, 2],
+        vec![0.10, 0.20, 0.30, 0.40],
+    )?;
+
+    let mut checkpoint = ModelCheckpoint::new(metadata);
+    checkpoint.add_layer(layer)?;
+    checkpoint.validate()?;
+
+    Ok(())
+}
 ```
 
 Current API:
@@ -194,8 +215,14 @@ Current API:
 |---|---|
 | `CRATE_NAME` | Public crate name constant. |
 | `crate_name()` | Minimal public function used by smoke tests. |
+| `RtenHeader` | Fixed `.rten` header model from Phase 01. |
+| `ModelMetadata` | Descriptive model metadata. |
+| `WeightLayer` | Named tensor weight layer. |
+| `TensorDType` | Supported tensor dtype enum. |
+| `TensorData` | Supported tensor data enum. |
+| `ModelCheckpoint` | Root in-memory checkpoint structure. |
 
-The final API is not implemented yet.
+File save/load API is not implemented yet.
 
 Future planned API shape:
 
@@ -210,7 +237,6 @@ let loaded = load_checkpoint("model.rten")?;
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
-
 <a id="project-documentation-en"></a>
 
 ### Project documentation
@@ -231,7 +257,7 @@ Additional technical documentation is available in the docs folder.
 
 ### Project structure
 
-Current Phase 00 structure:
+Current Phase 02 structure:
 
 ```text
 rustensor/
@@ -248,8 +274,15 @@ rustensor/
 |   |-- CRATE_FLOW.md
 |   +-- REVIEWER_GUIDE.md
 |-- src/
-|   +-- lib.rs
+|   |-- checkpoint.rs
+|   |-- error.rs
+|   |-- format.rs
+|   |-- lib.rs
+|   |-- metadata.rs
+|   +-- weights.rs
 +-- tests/
+    |-- checkpoint_model_test.rs
+    |-- format_header_test.rs
     +-- smoke_test.rs
 ```
 
@@ -258,7 +291,6 @@ Future files will be introduced only when their corresponding phase requires the
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
-
 <a id="development-en"></a>
 
 ### Development
@@ -285,16 +317,17 @@ The project is developed phase by phase. Each phase must pass local QA before be
 
 ### Current test coverage
 
-Phase 00 includes 2 smoke tests:
+Current result after Phase 02:
 
-| Test | Type | Purpose |
-|---|---|---|
-| `crate_name_is_rustensor` | Unit test | Confirms the crate name helper returns `rustensor`. |
-| `smoke_test_crate_loads` | Integration test | Confirms the crate can be imported from an external test. |
+    32 tests passing
 
-Current result:
+Current test groups:
 
-    2 tests passing
+| Phase | Tests | Purpose |
+|---|---:|---|
+| Phase 00 | 2 | Crate smoke tests. |
+| Phase 01 | 15 | RTEN header identity, encode/decode and defensive validation. |
+| Phase 02 | 15 | Metadata, F32 layers, shapes, tensor data, duplicates and layer limit. |
 
 Planned total for the project:
 
@@ -312,7 +345,6 @@ Planned total for the project:
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
-
 <a id="future-roadmap-en"></a>
 
 ### Future roadmap
@@ -335,7 +367,7 @@ Planned total for the project:
 
 ### Future release checklist
 
-Not required for Phase 00 closure, but planned for a future release:
+Not required for Phase 02 closure, but planned for a future release:
 
 - README complete.
 - CHANGELOG updated.
@@ -350,7 +382,6 @@ Not required for Phase 00 closure, but planned for a future release:
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
-
 <a id="license-en"></a>
 
 ### License
@@ -420,15 +451,15 @@ Technical Lead:
 
 ### Estado
 
-Release 0.1.0 se encuentra actualmente en Fase 01.
+Release 0.1.0 se encuentra actualmente en Fase 02.
 
-Esta fase define la identidad binaria inicial del formato `.rten` mediante un header fijo de 48 bytes, magic bytes RTEN, version de formato, flags reservados, longitud del payload, campo checksum almacenado y encode/decode defensivo del header.
+La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrega el modelo de datos del checkpoint en memoria.
 
-En este punto, rustensor implementa la identidad inicial del header `.rten` de 48 bytes, pero todavia no implementa serializacion de checkpoints, lectura de archivos, escritura de archivos ni verificacion de integridad SHA-256.
+En este punto, rustensor puede construir y validar metadata de modelo, capas de pesos tensoriales F32 y checkpoints completos en memoria. Todavia no escribe archivos `.rten`, no lee archivos `.rten`, no serializa payloads ni verifica integridad SHA-256.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
----
 
+---
 <a id="alcance-es"></a>
 
 ### Alcance
@@ -475,11 +506,18 @@ Implementado en Fase 01:
 - Validacion defensiva para magic bytes invalidos, versiones no soportadas, flags distintos de cero y payloads demasiado grandes.
 - Tests de round-trip del header.
 
+Implementado en Fase 02:
+
+- Soporte `serde` derive para estructuras de checkpoint.
+- `ModelMetadata` para nombre del modelo, arquitectura, version, campos opcionales y metadata extra deterministica.
+- `TensorDType::F32`.
+- `TensorData::F32(Vec<f32>)`.
+- `WeightLayer` con validacion de shape y datos tensoriales.
+- `ModelCheckpoint` con metadata, capas, validacion de nombres duplicados y limite maximo de capas.
+- 15 tests del modelo de checkpoint.
+
 Planificado para fases futuras:
 
-- Metadata de modelo.
-- Capas de pesos tensoriales.
-- Validacion del checkpoint.
 - Serializacion del payload.
 - API de guardado y carga.
 - Calculo y verificacion SHA-256.
@@ -488,8 +526,8 @@ Planificado para fases futuras:
 - Preparacion de release crates.io.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
----
 
+---
 <a id="lo-que-rustensor-no-hace-es"></a>
 
 ### Lo que rustensor no hace
@@ -522,12 +560,26 @@ La integridad esta planificada para el formato, pero la autenticidad queda fuera
 
 ### API publica actual
 
-La Fase 00 expone solamente una API minima de humo:
+La Fase 02 expone el modelo de checkpoint en memoria y la identidad del header RTEN.
 
 ```rust
-use rustensor::crate_name;
+use rustensor::{ModelCheckpoint, ModelMetadata, WeightLayer};
 
-assert_eq!(crate_name(), "rustensor");
+fn main() -> rustensor::Result<()> {
+    let metadata = ModelMetadata::new("demo-model", "linear", "0.1.0")?;
+
+    let layer = WeightLayer::f32(
+        "linear.weight",
+        vec![2, 2],
+        vec![0.10, 0.20, 0.30, 0.40],
+    )?;
+
+    let mut checkpoint = ModelCheckpoint::new(metadata);
+    checkpoint.add_layer(layer)?;
+    checkpoint.validate()?;
+
+    Ok(())
+}
 ```
 
 API actual:
@@ -536,8 +588,14 @@ API actual:
 |---|---|
 | `CRATE_NAME` | Constante publica con el nombre del crate. |
 | `crate_name()` | Funcion publica minima usada por smoke tests. |
+| `RtenHeader` | Modelo del header fijo `.rten` de Fase 01. |
+| `ModelMetadata` | Metadata descriptiva del modelo. |
+| `WeightLayer` | Capa nombrada de pesos tensoriales. |
+| `TensorDType` | Enum de dtype tensorial soportado. |
+| `TensorData` | Enum de datos tensoriales soportados. |
+| `ModelCheckpoint` | Estructura raiz del checkpoint en memoria. |
 
-La API final aun no esta implementada.
+La API de guardado/carga de archivos aun no esta implementada.
 
 Forma esperada futura de la API:
 
@@ -552,7 +610,6 @@ let loaded = load_checkpoint("model.rten")?;
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
 ---
-
 <a id="documentacion-del-proyecto-es"></a>
 
 ### Documentacion del proyecto
@@ -573,7 +630,7 @@ La documentacion tecnica adicional esta disponible en la carpeta docs.
 
 ### Estructura del proyecto
 
-Estructura actual de Fase 00:
+Estructura actual de Fase 02:
 
 ```text
 rustensor/
@@ -590,8 +647,15 @@ rustensor/
 |   |-- CRATE_FLOW.md
 |   +-- REVIEWER_GUIDE.md
 |-- src/
-|   +-- lib.rs
+|   |-- checkpoint.rs
+|   |-- error.rs
+|   |-- format.rs
+|   |-- lib.rs
+|   |-- metadata.rs
+|   +-- weights.rs
 +-- tests/
+    |-- checkpoint_model_test.rs
+    |-- format_header_test.rs
     +-- smoke_test.rs
 ```
 
@@ -600,7 +664,6 @@ Los archivos futuros se agregaran solamente cuando la fase correspondiente lo re
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
 ---
-
 <a id="desarrollo-es"></a>
 
 ### Desarrollo
@@ -627,16 +690,17 @@ El proyecto se desarrolla fase por fase. Cada fase debe pasar QA local antes de 
 
 ### Cobertura actual de pruebas
 
-La Fase 00 incluye 2 smoke tests:
+Resultado actual despues de Fase 02:
 
-| Test | Tipo | Proposito |
-|---|---|---|
-| `crate_name_is_rustensor` | Test unitario | Confirma que la funcion del nombre del crate retorna `rustensor`. |
-| `smoke_test_crate_loads` | Test de integracion | Confirma que el crate puede importarse desde un test externo. |
+    32 tests passing
 
-Resultado actual:
+Grupos actuales de pruebas:
 
-    2 tests passing
+| Fase | Tests | Proposito |
+|---|---:|---|
+| Fase 00 | 2 | Smoke tests del crate. |
+| Fase 01 | 15 | Identidad del header RTEN, encode/decode y validacion defensiva. |
+| Fase 02 | 15 | Metadata, capas F32, shapes, datos tensoriales, duplicados y limite de capas. |
 
 Total planificado para el proyecto:
 
@@ -654,7 +718,6 @@ Total planificado para el proyecto:
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
 ---
-
 <a id="ruta-futura-es"></a>
 
 ### Ruta futura
@@ -677,7 +740,7 @@ Total planificado para el proyecto:
 
 ### Checklist de release futuro
 
-No es requerido para cerrar Fase 01, pero queda planificado para un release futuro:
+No es requerido para cerrar Fase 02, pero queda planificado para un release futuro:
 
 - README completo.
 - CHANGELOG actualizado.
@@ -692,7 +755,6 @@ No es requerido para cerrar Fase 01, pero queda planificado para un release futu
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
 ---
-
 <a id="licencia-es"></a>
 
 ### Licencia

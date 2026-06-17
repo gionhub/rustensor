@@ -1,4 +1,4 @@
-﻿//! rustensor
+//! rustensor
 //!
 //! Small Rust-native checkpoint format for storing model metadata and tensor
 //! weights in a single verifiable `.rten` file.
@@ -6,11 +6,19 @@
 //! This crate does not train models, does not run inference and does not aim
 //! to replace ONNX, GGUF or SafeTensors.
 
+pub mod checkpoint;
 pub mod error;
 pub mod format;
+pub mod metadata;
+pub mod weights;
 
+pub use crate::checkpoint::{MAX_LAYER_COUNT, ModelCheckpoint};
 pub use crate::error::{Result, RustensorError};
-pub use crate::format::RtenHeader;
+pub use crate::format::{
+    CHECKSUM_SIZE, FORMAT_VERSION, HEADER_SIZE, MAGIC_BYTES, MAX_PAYLOAD_SIZE, RtenHeader,
+};
+pub use crate::metadata::ModelMetadata;
+pub use crate::weights::{MAX_DIMENSIONS, TensorDType, TensorData, WeightLayer};
 
 pub const CRATE_NAME: &str = "rustensor";
 

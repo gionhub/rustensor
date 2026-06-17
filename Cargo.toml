@@ -10,3 +10,4 @@ keywords = ["checkpoint", "tensor", "ml", "format", "rust"]
 categories = ["encoding", "data-structures"]
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
