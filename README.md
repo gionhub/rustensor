@@ -1,4 +1,4 @@
-﻿<a id="readme-top"></a>
+<a id="readme-top"></a>
 
 <div align="center">
 
@@ -6,7 +6,7 @@
 [![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
 [![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#scope-en)
 [![Release](https://img.shields.io/badge/Release-0.1.0-2ea44f?style=for-the-badge)](#status-en)
-[![Phase](https://img.shields.io/badge/Phase-00_Preparation-5f4b8b?style=for-the-badge)](#status-en)
+[![Phase](https://img.shields.io/badge/Phase-01_RTEN_Header-5f4b8b?style=for-the-badge)](#status-en)
 [![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-green?style=for-the-badge)](#license-en)
 
 <h1 align="center">rustensor</h1>
@@ -78,14 +78,13 @@
 
 ### Status
 
-Release 0.1.0 is currently in Phase 00.
+Release 0.1.0 is currently in Phase 01.
 
-This phase prepares the Rust library crate, base documentation, licenses, minimal public API and smoke tests.
+This phase defines the initial binary identity of the `.rten` format through a fixed 48-byte header, RTEN magic bytes, format version, reserved flags, payload length, stored checksum field and defensive header encode/decode.
 
-At this stage, rustensor does not yet implement the `.rten` binary format, checkpoint serialization, file reading, file writing or SHA-256 integrity verification.
+At this stage, rustensor implements the initial 48-byte `.rten` header identity, but does not yet implement checkpoint serialization, file reading, file writing or SHA-256 integrity verification.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 ---
 
 <a id="scope-en"></a>
@@ -120,25 +119,33 @@ Implemented in Phase 00:
 - Integration smoke test added.
 - Local Rust and Git verification performed.
 
+Implemented in Phase 01:
+
+- Fixed 48-byte `.rten` header layout.
+- `RTEN` magic bytes.
+- Format version encoded as little-endian `u16`.
+- Reserved flags encoded as little-endian `u16`.
+- Payload length encoded as little-endian `u64`.
+- 32-byte checksum field stored in the header.
+- `RtenHeader::new()`.
+- `RtenHeader::encode()`.
+- `RtenHeader::decode()`.
+- Defensive validation for invalid magic bytes, unsupported versions, non-zero flags and oversized payloads.
+- Header round-trip tests.
+
 Planned for future phases:
 
-- RTEN binary identity.
-- Fixed 48-byte header.
-- Magic bytes RTEN.
-- Format version.
-- Reserved flags.
-- Payload length.
-- Reserved checksum, then SHA-256 integrity.
 - Model metadata.
 - Tensor weight layers.
 - Checkpoint validation.
+- Payload serialization.
 - Save and load API.
+- SHA-256 checksum calculation and verification.
 - Public QA evidence.
 - GitHub Actions CI.
 - crates.io release preparation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 ---
 
 <a id="what-rustensor-does-not-do-en"></a>
@@ -413,27 +420,26 @@ Technical Lead:
 
 ### Estado
 
-Release 0.1.0 se encuentra actualmente en Fase 00.
+Release 0.1.0 se encuentra actualmente en Fase 01.
 
-Esta fase prepara el crate Rust como libreria, documentacion base, licencias, API publica minima y smoke tests.
+Esta fase define la identidad binaria inicial del formato `.rten` mediante un header fijo de 48 bytes, magic bytes RTEN, version de formato, flags reservados, longitud del payload, campo checksum almacenado y encode/decode defensivo del header.
 
-En este punto, rustensor todavia no implementa el formato binario `.rten`, serializacion de checkpoints, lectura de archivos, escritura de archivos ni verificacion de integridad SHA-256.
+En este punto, rustensor implementa la identidad inicial del header `.rten` de 48 bytes, pero todavia no implementa serializacion de checkpoints, lectura de archivos, escritura de archivos ni verificacion de integridad SHA-256.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
-
 ---
 
 <a id="alcance-es"></a>
 
 ### Alcance
 
-rustensor esta planificado como un formato pequeño y nativo de Rust para checkpoints.
+rustensor esta planificado como un formato pequeño, nativo de Rust, para checkpoints.
 
 El objetivo es guardar todo lo necesario para describir y recuperar un checkpoint de modelo dentro de un unico archivo `.rten`:
 
-- metadata del modelo;
+- metadata de modelo;
 - datos de pesos tensoriales;
-- version del formato;
+- version de formato;
 - longitud del payload;
 - informacion de integridad;
 - validacion defensiva durante la carga.
@@ -444,36 +450,44 @@ El primer objetivo estable es intencionalmente pequeño:
 
 Implementado en Fase 00:
 
-- Crate Rust tipo libreria creado.
+- Crate Rust de libreria creado.
 - Metadata de Cargo configurada.
 - README base creado.
 - CHANGELOG creado.
-- Archivos de licencia dual MIT OR Apache-2.0 creados.
-- Documentacion tecnica base creada bajo docs/.
+- Licencias duales MIT OR Apache-2.0 creadas.
+- Documentacion tecnica base creada en docs/.
 - API publica minima agregada.
-- Smoke test unitario agregado.
-- Smoke test de integracion agregado.
+- Test unitario smoke agregado.
+- Test de integracion smoke agregado.
 - Verificacion local de Rust y Git realizada.
+
+Implementado en Fase 01:
+
+- Header `.rten` fijo de 48 bytes.
+- Magic bytes `RTEN`.
+- Version de formato codificada como `u16` little-endian.
+- Flags reservados codificados como `u16` little-endian.
+- Longitud del payload codificada como `u64` little-endian.
+- Campo checksum de 32 bytes almacenado en el header.
+- `RtenHeader::new()`.
+- `RtenHeader::encode()`.
+- `RtenHeader::decode()`.
+- Validacion defensiva para magic bytes invalidos, versiones no soportadas, flags distintos de cero y payloads demasiado grandes.
+- Tests de round-trip del header.
 
 Planificado para fases futuras:
 
-- Identidad binaria RTEN.
-- Header fijo de 48 bytes.
-- Magic bytes RTEN.
-- Version de formato.
-- Flags reservados.
-- Longitud del payload.
-- Checksum reservado y luego integridad SHA-256.
 - Metadata de modelo.
 - Capas de pesos tensoriales.
-- Validacion de checkpoint.
+- Validacion del checkpoint.
+- Serializacion del payload.
 - API de guardado y carga.
+- Calculo y verificacion SHA-256.
 - Evidencia publica de QA.
 - GitHub Actions CI.
-- Preparacion para release en crates.io.
+- Preparacion de release crates.io.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
-
 ---
 
 <a id="lo-que-rustensor-no-hace-es"></a>
@@ -663,7 +677,7 @@ Total planificado para el proyecto:
 
 ### Checklist de release futuro
 
-No es requerido para cerrar Fase 00, pero queda planificado para un release futuro:
+No es requerido para cerrar Fase 01, pero queda planificado para un release futuro:
 
 - README completo.
 - CHANGELOG actualizado.
@@ -703,4 +717,3 @@ Responsable tecnico:
     Tipo de proyecto: Crate Rust de portafolio tecnico profesional
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
-
