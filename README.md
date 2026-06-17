@@ -1,0 +1,706 @@
+﻿<a id="readme-top"></a>
+
+<div align="center">
+
+[![Rust](https://img.shields.io/badge/Rust-2024-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
+[![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#scope-en)
+[![Release](https://img.shields.io/badge/Release-0.1.0-2ea44f?style=for-the-badge)](#status-en)
+[![Phase](https://img.shields.io/badge/Phase-00_Preparation-5f4b8b?style=for-the-badge)](#status-en)
+[![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-green?style=for-the-badge)](#license-en)
+
+<h1 align="center">rustensor</h1>
+
+<p align="center">
+  <img
+    src="assets/rust_repo.png"
+    alt="Rustensor crate visual banner"
+    width="720"
+  />
+</p>
+
+<p align="center">
+  A small Rust-native checkpoint format for storing model metadata and tensor weights in a single verifiable <code>.rten</code> file.
+  <br />
+  Un formato pequeño, nativo de Rust, para guardar metadatos de modelo y pesos tensoriales dentro de un unico archivo <code>.rten</code> verificable.
+</p>
+
+<p align="center">
+  Go to:
+  <a href="#english"><strong>English</strong></a>
+  |
+  <a href="#espanol"><strong>Español</strong></a>
+</p>
+
+</div>
+
+---
+
+<a id="english"></a>
+
+## English
+
+<details>
+<summary><strong>English table of contents</strong></summary>
+
+- [English](#english)
+  - [Status](#status)
+  - [Scope](#scope)
+  - [What rustensor does not do](#what-rustensor-does-not-do)
+  - [Current public API](#current-public-api)
+  - [Project documentation](#project-documentation)
+  - [Project structure](#project-structure)
+  - [Development](#development)
+  - [Current test coverage](#current-test-coverage)
+  - [Future roadmap](#future-roadmap)
+  - [Future release checklist](#future-release-checklist)
+  - [License](#license)
+  - [Contact](#contact)
+- [Español](#español)
+  - [Estado](#estado)
+  - [Alcance](#alcance)
+  - [Lo que rustensor no hace](#lo-que-rustensor-no-hace)
+  - [API publica actual](#api-publica-actual)
+  - [Documentacion del proyecto](#documentacion-del-proyecto)
+  - [Estructura del proyecto](#estructura-del-proyecto)
+  - [Desarrollo](#desarrollo)
+  - [Cobertura actual de pruebas](#cobertura-actual-de-pruebas)
+  - [Ruta futura](#ruta-futura)
+  - [Checklist de release futuro](#checklist-de-release-futuro)
+  - [Licencia](#licencia)
+  - [Contacto](#contacto)
+
+</details>
+
+---
+
+<a id="status-en"></a>
+
+### Status
+
+Release 0.1.0 is currently in Phase 00.
+
+This phase prepares the Rust library crate, base documentation, licenses, minimal public API and smoke tests.
+
+At this stage, rustensor does not yet implement the `.rten` binary format, checkpoint serialization, file reading, file writing or SHA-256 integrity verification.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="scope-en"></a>
+
+### Scope
+
+rustensor is planned as a small Rust-native checkpoint format.
+
+The goal is to store everything needed to describe and recover a model checkpoint in a single `.rten` file:
+
+- model metadata;
+- tensor weight data;
+- format version;
+- payload length;
+- integrity information;
+- defensive validation during loading.
+
+The first stable objective is intentionally small:
+
+    Store and load a descriptive, versioned and verifiable checkpoint.
+
+Implemented in Phase 00:
+
+- Rust library crate created.
+- Cargo metadata configured.
+- Base README created.
+- CHANGELOG created.
+- Dual MIT OR Apache-2.0 license files created.
+- Base technical documentation created under docs/.
+- Minimal public API added.
+- Unit smoke test added.
+- Integration smoke test added.
+- Local Rust and Git verification performed.
+
+Planned for future phases:
+
+- RTEN binary identity.
+- Fixed 48-byte header.
+- Magic bytes RTEN.
+- Format version.
+- Reserved flags.
+- Payload length.
+- Reserved checksum, then SHA-256 integrity.
+- Model metadata.
+- Tensor weight layers.
+- Checkpoint validation.
+- Save and load API.
+- Public QA evidence.
+- GitHub Actions CI.
+- crates.io release preparation.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="what-rustensor-does-not-do-en"></a>
+
+### What rustensor does not do
+
+rustensor is not a machine learning framework.
+
+In version 0.1.0, it does not:
+
+- train models;
+- run inference;
+- replace ONNX;
+- replace GGUF;
+- replace SafeTensors;
+- implement real tokenizers;
+- implement autograd;
+- use GPU;
+- provide HTTP endpoints;
+- use a database;
+- provide cryptographic authenticity;
+- provide HMAC or digital signatures;
+- provide automatic PyTorch compatibility.
+
+Integrity is planned for the format, but authenticity is out of scope for v0.1.0.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="current-public-api-en"></a>
+
+### Current public API
+
+Phase 00 exposes only a minimal smoke API:
+
+```rust
+use rustensor::crate_name;
+
+assert_eq!(crate_name(), "rustensor");
+```
+
+Current API:
+
+| Item | Purpose |
+|---|---|
+| `CRATE_NAME` | Public crate name constant. |
+| `crate_name()` | Minimal public function used by smoke tests. |
+
+The final API is not implemented yet.
+
+Future planned API shape:
+
+```rust
+use rustensor::{load_checkpoint, save_checkpoint};
+
+save_checkpoint("model.rten", &checkpoint)?;
+
+let loaded = load_checkpoint("model.rten")?;
+```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="project-documentation-en"></a>
+
+### Project documentation
+
+Additional technical documentation is available in the docs folder.
+
+| Document | Description |
+|---|---|
+| `docs/ARCHITECTURE.md` | Describes the intended architecture and scope boundaries. |
+| `docs/CRATE_FLOW.md` | Explains the current Phase 00 flow and future target flow. |
+| `docs/REVIEWER_GUIDE.md` | Short guide for reviewers, recruiters or technical readers. |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="project-structure-en"></a>
+
+### Project structure
+
+Current Phase 00 structure:
+
+```text
+rustensor/
+|-- Cargo.toml
+|-- README.md
+|-- CHANGELOG.md
+|-- LICENSE-MIT
+|-- LICENSE-APACHE
+|-- .gitignore
+|-- assets/
+|   |-- rust_repo.png
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- CRATE_FLOW.md
+|   +-- REVIEWER_GUIDE.md
+|-- src/
+|   +-- lib.rs
++-- tests/
+    +-- smoke_test.rs
+```
+
+Future files will be introduced only when their corresponding phase requires them.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="development-en"></a>
+
+### Development
+
+Basic validation commands:
+
+```powershell
+cargo fmt
+cargo fmt --check
+cargo check
+cargo clippy -- -D warnings
+cargo test
+cargo doc --no-deps
+git status --short
+```
+
+The project is developed phase by phase. Each phase must pass local QA before being closed.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="current-test-coverage-en"></a>
+
+### Current test coverage
+
+Phase 00 includes 2 smoke tests:
+
+| Test | Type | Purpose |
+|---|---|---|
+| `crate_name_is_rustensor` | Unit test | Confirms the crate name helper returns `rustensor`. |
+| `smoke_test_crate_loads` | Integration test | Confirms the crate can be imported from an external test. |
+
+Current result:
+
+    2 tests passing
+
+Planned total for the project:
+
+| Phase | Planned tests |
+|---|---:|
+| Phase 00 | 2 |
+| Phase 01 | 15 |
+| Phase 02 | 15 |
+| Phase 03 | 10 |
+| Phase 04 | 12 |
+| Phase 05 | 0 new |
+| Phase 06 | 0 new |
+| Total | 54 |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="future-roadmap-en"></a>
+
+### Future roadmap
+
+| Phase | Goal |
+|---|---|
+| Phase 00 | Prepare crate and initial structure. |
+| Phase 01 | Define `.rten` binary identity and fixed header. |
+| Phase 02 | Implement checkpoint data model. |
+| Phase 03 | Implement `.rten` save and load. |
+| Phase 04 | Implement SHA-256 integrity and defensive loading. |
+| Phase 05 | Consolidate public documentation, examples, QA and CI. |
+| Phase 06 | Prepare package and manual crates.io release. |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="future-release-checklist-en"></a>
+
+### Future release checklist
+
+Not required for Phase 00 closure, but planned for a future release:
+
+- README complete.
+- CHANGELOG updated.
+- Licenses present.
+- SemVer version reviewed.
+- CI green.
+- Local QA green.
+- `cargo package` validated.
+- `cargo publish --dry-run` validated.
+- Manual crates.io publication reviewed.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="license-en"></a>
+
+### License
+
+This project is licensed under either of the following licenses, at your option:
+
+- MIT License
+- Apache License 2.0
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="contact-en"></a>
+
+### Contact
+
+Technical Lead:
+
+    Ing. Elmer Nelson Saucedo Lopez
+    AI Software Developer | Python Backend | RAG, NLP, PostgreSQL & Automation | Rust Backend Projects
+    Project type: Professional technical portfolio Rust crate
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="espanol"></a>
+
+## Español
+
+<details>
+<summary><strong>Tabla de contenidos en Español</strong></summary>
+
+- [English](#english)
+  - [Status](#status)
+  - [Scope](#scope)
+  - [What rustensor does not do](#what-rustensor-does-not-do)
+  - [Current public API](#current-public-api)
+  - [Project documentation](#project-documentation)
+  - [Project structure](#project-structure)
+  - [Development](#development)
+  - [Current test coverage](#current-test-coverage)
+  - [Future roadmap](#future-roadmap)
+  - [Future release checklist](#future-release-checklist)
+  - [License](#license)
+  - [Contact](#contact)
+- [Español](#español)
+  - [Estado](#estado)
+  - [Alcance](#alcance)
+  - [Lo que rustensor no hace](#lo-que-rustensor-no-hace)
+  - [API publica actual](#api-publica-actual)
+  - [Documentacion del proyecto](#documentacion-del-proyecto)
+  - [Estructura del proyecto](#estructura-del-proyecto)
+  - [Desarrollo](#desarrollo)
+  - [Cobertura actual de pruebas](#cobertura-actual-de-pruebas)
+  - [Ruta futura](#ruta-futura)
+  - [Checklist de release futuro](#checklist-de-release-futuro)
+  - [Licencia](#licencia)
+  - [Contacto](#contacto)
+
+</details>
+
+---
+
+<a id="estado-es"></a>
+
+### Estado
+
+Release 0.1.0 se encuentra actualmente en Fase 00.
+
+Esta fase prepara el crate Rust como libreria, documentacion base, licencias, API publica minima y smoke tests.
+
+En este punto, rustensor todavia no implementa el formato binario `.rten`, serializacion de checkpoints, lectura de archivos, escritura de archivos ni verificacion de integridad SHA-256.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="alcance-es"></a>
+
+### Alcance
+
+rustensor esta planificado como un formato pequeño y nativo de Rust para checkpoints.
+
+El objetivo es guardar todo lo necesario para describir y recuperar un checkpoint de modelo dentro de un unico archivo `.rten`:
+
+- metadata del modelo;
+- datos de pesos tensoriales;
+- version del formato;
+- longitud del payload;
+- informacion de integridad;
+- validacion defensiva durante la carga.
+
+El primer objetivo estable es intencionalmente pequeño:
+
+    Guardar y cargar un checkpoint descriptivo, versionado y verificable.
+
+Implementado en Fase 00:
+
+- Crate Rust tipo libreria creado.
+- Metadata de Cargo configurada.
+- README base creado.
+- CHANGELOG creado.
+- Archivos de licencia dual MIT OR Apache-2.0 creados.
+- Documentacion tecnica base creada bajo docs/.
+- API publica minima agregada.
+- Smoke test unitario agregado.
+- Smoke test de integracion agregado.
+- Verificacion local de Rust y Git realizada.
+
+Planificado para fases futuras:
+
+- Identidad binaria RTEN.
+- Header fijo de 48 bytes.
+- Magic bytes RTEN.
+- Version de formato.
+- Flags reservados.
+- Longitud del payload.
+- Checksum reservado y luego integridad SHA-256.
+- Metadata de modelo.
+- Capas de pesos tensoriales.
+- Validacion de checkpoint.
+- API de guardado y carga.
+- Evidencia publica de QA.
+- GitHub Actions CI.
+- Preparacion para release en crates.io.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="lo-que-rustensor-no-hace-es"></a>
+
+### Lo que rustensor no hace
+
+rustensor no es un framework de machine learning.
+
+En version 0.1.0, no hace:
+
+- entrenamiento de modelos;
+- inferencia;
+- reemplazo de ONNX;
+- reemplazo de GGUF;
+- reemplazo de SafeTensors;
+- tokenizers reales;
+- autograd;
+- GPU;
+- endpoints HTTP;
+- base de datos;
+- autenticidad criptografica;
+- HMAC o firmas digitales;
+- compatibilidad automatica con PyTorch.
+
+La integridad esta planificada para el formato, pero la autenticidad queda fuera del alcance de v0.1.0.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="api-publica-actual-es"></a>
+
+### API publica actual
+
+La Fase 00 expone solamente una API minima de humo:
+
+```rust
+use rustensor::crate_name;
+
+assert_eq!(crate_name(), "rustensor");
+```
+
+API actual:
+
+| Item | Proposito |
+|---|---|
+| `CRATE_NAME` | Constante publica con el nombre del crate. |
+| `crate_name()` | Funcion publica minima usada por smoke tests. |
+
+La API final aun no esta implementada.
+
+Forma esperada futura de la API:
+
+```rust
+use rustensor::{load_checkpoint, save_checkpoint};
+
+save_checkpoint("model.rten", &checkpoint)?;
+
+let loaded = load_checkpoint("model.rten")?;
+```
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="documentacion-del-proyecto-es"></a>
+
+### Documentacion del proyecto
+
+La documentacion tecnica adicional esta disponible en la carpeta docs.
+
+| Documento | Descripcion |
+|---|---|
+| `docs/ARCHITECTURE.md` | Describe la arquitectura prevista y los limites de alcance. |
+| `docs/CRATE_FLOW.md` | Explica el flujo actual de Fase 00 y el flujo objetivo futuro. |
+| `docs/REVIEWER_GUIDE.md` | Guia corta para revisores, reclutadores o lectores tecnicos. |
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="estructura-del-proyecto-es"></a>
+
+### Estructura del proyecto
+
+Estructura actual de Fase 00:
+
+```text
+rustensor/
+|-- Cargo.toml
+|-- README.md
+|-- CHANGELOG.md
+|-- LICENSE-MIT
+|-- LICENSE-APACHE
+|-- .gitignore
+|-- assets/
+|   |-- rust_repo.png
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- CRATE_FLOW.md
+|   +-- REVIEWER_GUIDE.md
+|-- src/
+|   +-- lib.rs
++-- tests/
+    +-- smoke_test.rs
+```
+
+Los archivos futuros se agregaran solamente cuando la fase correspondiente lo requiera.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="desarrollo-es"></a>
+
+### Desarrollo
+
+Comandos basicos de validacion:
+
+```powershell
+cargo fmt
+cargo fmt --check
+cargo check
+cargo clippy -- -D warnings
+cargo test
+cargo doc --no-deps
+git status --short
+```
+
+El proyecto se desarrolla fase por fase. Cada fase debe pasar QA local antes de cerrarse.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="cobertura-actual-de-pruebas-es"></a>
+
+### Cobertura actual de pruebas
+
+La Fase 00 incluye 2 smoke tests:
+
+| Test | Tipo | Proposito |
+|---|---|---|
+| `crate_name_is_rustensor` | Test unitario | Confirma que la funcion del nombre del crate retorna `rustensor`. |
+| `smoke_test_crate_loads` | Test de integracion | Confirma que el crate puede importarse desde un test externo. |
+
+Resultado actual:
+
+    2 tests passing
+
+Total planificado para el proyecto:
+
+| Fase | Tests planificados |
+|---|---:|
+| Fase 00 | 2 |
+| Fase 01 | 15 |
+| Fase 02 | 15 |
+| Fase 03 | 10 |
+| Fase 04 | 12 |
+| Fase 05 | 0 nuevos |
+| Fase 06 | 0 nuevos |
+| Total | 54 |
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="ruta-futura-es"></a>
+
+### Ruta futura
+
+| Fase | Objetivo |
+|---|---|
+| Fase 00 | Preparar crate y estructura inicial. |
+| Fase 01 | Definir identidad binaria `.rten` y header fijo. |
+| Fase 02 | Implementar modelo de datos del checkpoint. |
+| Fase 03 | Implementar guardado y carga de `.rten`. |
+| Fase 04 | Implementar integridad SHA-256 y carga defensiva. |
+| Fase 05 | Consolidar documentacion publica, ejemplos, QA y CI. |
+| Fase 06 | Preparar paquete y release manual en crates.io. |
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="checklist-de-release-futuro-es"></a>
+
+### Checklist de release futuro
+
+No es requerido para cerrar Fase 00, pero queda planificado para un release futuro:
+
+- README completo.
+- CHANGELOG actualizado.
+- Licencias presentes.
+- Version SemVer revisada.
+- CI en verde.
+- QA local en verde.
+- `cargo package` validado.
+- `cargo publish --dry-run` validado.
+- Publicacion manual en crates.io revisada.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="licencia-es"></a>
+
+### Licencia
+
+Este proyecto esta licenciado bajo cualquiera de las siguientes licencias, a eleccion del usuario:
+
+- MIT License
+- Apache License 2.0
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="contacto-es"></a>
+
+### Contacto
+
+Responsable tecnico:
+
+    Ing. Elmer Nelson Saucedo Lopez
+    AI Software Developer | Python Backend | RAG, NLP, PostgreSQL & Automation | Rust Backend Projects
+    Tipo de proyecto: Crate Rust de portafolio tecnico profesional
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
