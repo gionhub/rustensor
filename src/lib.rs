@@ -31,6 +31,8 @@ pub fn crate_name() -> &'static str {
     CRATE_NAME
 }
 
+pub use crate::integrity::{sha256_hex, sha256_payload, verify_checksum};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -40,5 +42,3 @@ mod tests {
         assert_eq!(crate_name(), "rustensor");
     }
 }
-
-pub use crate::integrity::{sha256_hex, sha256_payload, verify_checksum};

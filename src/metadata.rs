@@ -1,3 +1,7 @@
+//! Model metadata definitions.
+//!
+//! This module defines descriptive metadata stored inside a rustensor
+//! checkpoint payload.
 use crate::error::{Result, RustensorError};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

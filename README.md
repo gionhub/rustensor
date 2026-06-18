@@ -4,9 +4,9 @@
 
 [![Rust](https://img.shields.io/badge/Rust-2024-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
-[![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#scope-en)
+[![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#rten-file-layout-en)
 [![Release](https://img.shields.io/badge/Release-0.1.0-2ea44f?style=for-the-badge)](#status-en)
-[![Phase](https://img.shields.io/badge/Phase-04_SHA256_Integrity-5f4b8b?style=for-the-badge)](#status-en)
+[![Phase](https://img.shields.io/badge/Phase-05_Public_QA_Docs_CI-5f4b8b?style=for-the-badge)](#status-en)
 [![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-green?style=for-the-badge)](#license-en)
 
 <h1 align="center">rustensor</h1>
@@ -45,12 +45,18 @@
 
 - [Status](#status-en)
 - [Scope](#scope-en)
+- [What rustensor is](#what-rustensor-is-en)
 - [What rustensor does not do](#what-rustensor-does-not-do-en)
+- [RTEN file layout](#rten-file-layout-en)
+- [Basic usage](#basic-usage-en)
+- [Integrity verification](#integrity-verification-en)
 - [Current public API](#current-public-api-en)
 - [Project documentation](#project-documentation-en)
 - [Project structure](#project-structure-en)
 - [Development](#development-en)
+- [GitHub Actions](#github-actions-en)
 - [Current test coverage](#current-test-coverage-en)
+- [Limitations](#limitations-en)
 - [Future roadmap](#future-roadmap-en)
 - [Future release checklist](#future-release-checklist-en)
 - [License](#license-en)
@@ -64,13 +70,13 @@
 
 ### Status
 
-Release 0.1.0 is currently in Phase 04.
+Release 0.1.0 is currently in Phase 05.
 
-Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 added the in-memory checkpoint data model. Phase 03 added real `.rten` file writing and reading. Phase 04 added SHA-256 payload integrity verification.
+Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 added the in-memory checkpoint data model. Phase 03 added real `.rten` file writing and reading. Phase 04 added SHA-256 payload integrity verification. Phase 05 consolidates public documentation, executable examples, QA evidence and GitHub Actions CI.
 
 At this stage, rustensor can build and validate model metadata, F32 tensor weight layers, complete in-memory checkpoints, write `.rten` files and read them back through a defensive loader that verifies the SHA-256 checksum before deserializing the payload.
 
-Phase 04 replaced the reserved zero checksum from Phase 03 with a real SHA-256 checksum calculated over the serialized payload.
+Phase 05 does not add a new core file-format capability. It turns the Phase 04 implementation into a more public, reviewable and testable crate by improving documentation, examples, QA visibility and CI preparation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -80,7 +86,7 @@ Phase 04 replaced the reserved zero checksum from Phase 03 with a real SHA-256 c
 
 ### Scope
 
-rustensor is planned as a small Rust-native checkpoint format.
+rustensor is a small Rust-native checkpoint format.
 
 The goal is to store everything needed to describe and recover a model checkpoint in a single `.rten` file:
 
@@ -155,32 +161,46 @@ Implemented in Phase 04:
 - Defensive corruption and truncation tests.
 - 12 integrity tests.
 - Documentation that integrity is not authenticity.
-Planned for future phases:
 
-- Public QA evidence.
-- GitHub Actions CI.
-- crates.io release preparation.
+Implemented in Phase 05:
+
+- Public README updated for review.
+- Public documentation scope consolidated.
+- GitHub Actions CI planned for formatting, check, clippy, tests, docs and examples.
+- Executable examples planned for saving and loading checkpoints.
+- Local QA now includes `cargo doc --no-deps`.
+- Generated `.rten` files are kept out of version control.
+
+Planned for Phase 06:
+
+- crates.io package preparation.
+- `cargo package`.
+- `cargo publish --dry-run`.
+- Manual release review.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
+<a id="what-rustensor-is-en"></a>
+
+### What rustensor is
+
+rustensor is:
+
+- a Rust library crate;
+- a small binary checkpoint container;
+- a simple `.rten` file format;
+- a format with a fixed 48-byte header;
+- a checkpoint serializer and deserializer;
+- a validation layer for metadata and tensor shapes;
+- a defensive reader for rejecting corrupt or inconsistent files;
+- an auditable portfolio-grade Rust project.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
-<a id="integrity-verification-en"></a>
-
-### Integrity verification
-
-rustensor stores a SHA-256 checksum of the serialized payload in the `.rten` header.
-
-The checksum is calculated only over the payload, not over the header. This avoids circular hashing and keeps the fixed header parseable before reading the full payload.
-
-SHA-256 integrity verification detects accidental corruption or unintended modification. It is not a digital signature and does not prove file authenticity.
-
-For authenticity, a future design would require HMAC, digital signatures or another trust mechanism outside the current v0.1.0 scope.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 <a id="what-rustensor-does-not-do-en"></a>
 
 ### What rustensor does not do
@@ -209,22 +229,53 @@ Integrity verification is implemented with SHA-256 over the payload, but authent
 
 ---
 
-<a id="current-public-api-en"></a>
+<a id="rten-file-layout-en"></a>
 
-### Current public API
+### RTEN file layout
 
-Phase 03 exposes the in-memory checkpoint model, the RTEN header identity and the public save/load API.
+A `.rten` file has two main parts:
+
+```text
+[0..48]   fixed RTEN header
+[48..]    serialized checkpoint payload
+```
+
+The fixed 48-byte header uses this layout:
+
+```text
+[0..4]    magic bytes: RTEN
+[4..6]    format version: u16 little-endian
+[6..8]    flags: u16 little-endian
+[8..16]   payload length: u64 little-endian
+[16..48]  SHA-256 checksum of payload
+```
+
+The payload contains a serialized `ModelCheckpoint`.
+
+The checksum is calculated only over the payload, not over the header.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="basic-usage-en"></a>
+
+### Basic usage
 
 ```rust
 use rustensor::{load_checkpoint, save_checkpoint, ModelCheckpoint, ModelMetadata, WeightLayer};
 
 fn main() -> rustensor::Result<()> {
-    let metadata = ModelMetadata::new("demo-model", "linear", "0.1.0")?;
+    let metadata = ModelMetadata::new(
+        "demo-model".to_string(),
+        "linear".to_string(),
+        "0.1.0".to_string(),
+    )?;
 
     let layer = WeightLayer::f32(
-        "linear.weight",
+        "dense.weight".to_string(),
         vec![2, 2],
-        vec![0.10, 0.20, 0.30, 0.40],
+        vec![0.1, 0.2, 0.3, 0.4],
     )?;
 
     let mut checkpoint = ModelCheckpoint::new(metadata);
@@ -234,10 +285,65 @@ fn main() -> rustensor::Result<()> {
 
     let loaded = load_checkpoint("demo_model.rten")?;
 
+    assert_eq!(loaded.metadata.model_name, "demo-model");
     assert_eq!(loaded.layers.len(), 1);
 
     Ok(())
 }
+```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="integrity-verification-en"></a>
+
+### Integrity verification
+
+rustensor stores a SHA-256 checksum of the serialized payload in the `.rten` header.
+
+The checksum is calculated only over the payload, not over the header. This avoids circular hashing and keeps the fixed header parseable before reading the full payload.
+
+When saving a checkpoint:
+
+1. The checkpoint is validated.
+2. The checkpoint payload is serialized.
+3. SHA-256 is calculated over the payload.
+4. The RTEN header is written with the payload length and checksum.
+5. The header and payload are written to disk.
+
+When loading a checkpoint:
+
+1. The file is read from disk.
+2. The fixed RTEN header is decoded.
+3. Magic bytes, version, flags and payload length are verified.
+4. The payload is extracted.
+5. The SHA-256 checksum is recalculated.
+6. The checksum from the header is compared with the recalculated checksum.
+7. The payload is decoded.
+8. The decoded checkpoint is validated.
+
+SHA-256 integrity verification detects accidental corruption or unintended modification.
+It is not a digital signature and does not prove file authenticity.
+
+For authenticity, a future design would require HMAC, digital signatures or another trust mechanism outside the current v0.1.0 scope.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="current-public-api-en"></a>
+
+### Current public API
+
+The public API exposes the in-memory checkpoint model, the RTEN header identity and the save/load API.
+
+```rust
+use rustensor::{load_checkpoint, save_checkpoint};
+
+save_checkpoint("model.rten", &checkpoint)?;
+
+let loaded = load_checkpoint("model.rten")?;
 ```
 
 Current API:
@@ -253,7 +359,7 @@ Current API:
 | `TensorData` | Supported tensor data enum. |
 | `ModelCheckpoint` | Root in-memory checkpoint structure. |
 | `save_checkpoint()` | Writes a validated checkpoint to a `.rten` file. |
-| `load_checkpoint()` | Reads a `.rten` file, validates its header and decodes the checkpoint. |
+| `load_checkpoint()` | Reads a `.rten` file, validates its header, verifies checksum and decodes the checkpoint. |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -267,8 +373,8 @@ Additional technical documentation is available in the docs folder.
 
 | Document | Description |
 |---|---|
-| `docs/ARCHITECTURE.md` | Describes the intended architecture and scope boundaries. |
-| `docs/CRATE_FLOW.md` | Explains the current crate flow and future target flow. |
+| `docs/ARCHITECTURE.md` | Describes the architecture and scope boundaries. |
+| `docs/CRATE_FLOW.md` | Explains the save/load flow of the crate. |
 | `docs/REVIEWER_GUIDE.md` | Short guide for reviewers, recruiters or technical readers. |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -279,10 +385,13 @@ Additional technical documentation is available in the docs folder.
 
 ### Project structure
 
-Current Phase 03 structure:
+Expected Phase 05 structure:
 
 ```text
 rustensor/
+|-- .github/
+|   +-- workflows/
+|       +-- rust.yml
 |-- Cargo.toml
 |-- README.md
 |-- CHANGELOG.md
@@ -295,10 +404,14 @@ rustensor/
 |   |-- ARCHITECTURE.md
 |   |-- CRATE_FLOW.md
 |   +-- REVIEWER_GUIDE.md
+|-- examples/
+|   |-- save_checkpoint.rs
+|   +-- load_checkpoint.rs
 |-- src/
 |   |-- checkpoint.rs
 |   |-- error.rs
 |   |-- format.rs
+|   |-- integrity.rs
 |   |-- lib.rs
 |   |-- metadata.rs
 |   |-- reader.rs
@@ -308,10 +421,9 @@ rustensor/
     |-- checkpoint_io_test.rs
     |-- checkpoint_model_test.rs
     |-- format_header_test.rs
+    |-- integrity_test.rs
     +-- smoke_test.rs
 ```
-
-Future files will be introduced only when their corresponding phase requires them.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -321,19 +433,45 @@ Future files will be introduced only when their corresponding phase requires the
 
 ### Development
 
-Basic validation commands:
+Recommended local QA:
 
 ```powershell
 cargo fmt
 cargo fmt --check
-cargo check
-cargo clippy -- -D warnings
+cargo check --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo test
 cargo doc --no-deps
+cargo run --example save_checkpoint
+cargo run --example load_checkpoint
 git status --short
 ```
 
-The project is developed phase by phase. Each phase must pass local QA before being closed.
+The project is developed phase by phase.
+Each phase must pass local QA before being closed.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="github-actions-en"></a>
+
+### GitHub Actions
+
+Phase 05 adds a Rust CI workflow under:
+
+```text
+.github/workflows/rust.yml
+```
+
+The workflow validates:
+
+- formatting;
+- compilation;
+- Clippy;
+- tests;
+- documentation;
+- executable examples.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -343,9 +481,9 @@ The project is developed phase by phase. Each phase must pass local QA before be
 
 ### Current test coverage
 
-Current result after Phase 03:
+Current expected result after Phase 05:
 
-    42 tests passing
+    54 tests passing
 
 Current test groups:
 
@@ -354,8 +492,9 @@ Current test groups:
 | Phase 00 | 2 | Crate smoke tests. |
 | Phase 01 | 15 | RTEN header identity, encode/decode and defensive validation. |
 | Phase 02 | 15 | Metadata, F32 layers, shapes, tensor data, duplicates and layer limit. |
-| Phase 03 | 10 | RTEN file round-trip, defensive reader checks and reserved checksum validation before Phase 04. |
+| Phase 03 | 10 | RTEN file round-trip and defensive reader checks. |
 | Phase 04 | 12 | SHA-256 integrity helpers, checksum verification, corruption and truncation tests. |
+| Phase 05 | 0 | Public documentation, examples, QA and CI. |
 
 Planned total for the project:
 
@@ -369,6 +508,23 @@ Planned total for the project:
 | Phase 05 | 0 new |
 | Phase 06 | 0 new |
 | Total | 54 |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<a id="limitations-en"></a>
+
+### Limitations
+
+rustensor does not train models.
+rustensor does not run inference.
+rustensor does not implement autograd.
+rustensor does not implement ONNX.
+rustensor does not replace GGUF or SafeTensors.
+rustensor does not implement tokenizers.
+rustensor does not provide digital signatures.
+rustensor SHA-256 verification detects accidental corruption but does not prove authenticity.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -396,7 +552,7 @@ Planned total for the project:
 
 ### Future release checklist
 
-Not required for Phase 04 closure, but planned for a future release:
+Planned for Phase 06:
 
 - README complete.
 - CHANGELOG updated.
@@ -448,12 +604,18 @@ Technical Lead:
 
 - [Estado](#estado-es)
 - [Alcance](#alcance-es)
+- [Que es rustensor](#que-es-rustensor-es)
 - [Lo que rustensor no hace](#lo-que-rustensor-no-hace-es)
+- [Layout del archivo RTEN](#layout-del-archivo-rten-es)
+- [Uso basico](#uso-basico-es)
+- [Verificacion de integridad](#verificacion-de-integridad-es)
 - [API publica actual](#api-publica-actual-es)
 - [Documentacion del proyecto](#documentacion-del-proyecto-es)
 - [Estructura del proyecto](#estructura-del-proyecto-es)
 - [Desarrollo](#desarrollo-es)
+- [GitHub Actions](#github-actions-es)
 - [Cobertura actual de pruebas](#cobertura-actual-de-pruebas-es)
+- [Limitaciones](#limitaciones-es)
 - [Ruta futura](#ruta-futura-es)
 - [Checklist de release futuro](#checklist-de-release-futuro-es)
 - [Licencia](#licencia-es)
@@ -467,13 +629,13 @@ Technical Lead:
 
 ### Estado
 
-Release 0.1.0 se encuentra actualmente en Fase 04.
+Release 0.1.0 se encuentra actualmente en Fase 05.
 
-La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrego el modelo de datos del checkpoint en memoria. La Fase 03 agrego escritura y lectura real de archivos `.rten`. La Fase 04 agrego verificacion de integridad SHA-256 sobre el payload.
+La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrego el modelo de datos del checkpoint en memoria. La Fase 03 agrego escritura y lectura real de archivos `.rten`. La Fase 04 agrego verificacion de integridad SHA-256 sobre el payload. La Fase 05 consolida documentacion publica, ejemplos ejecutables, evidencia de QA y GitHub Actions CI.
 
 En este punto, rustensor puede construir y validar metadata de modelo, capas de pesos tensoriales F32, checkpoints completos en memoria, escribir archivos `.rten` y leerlos nuevamente mediante un loader defensivo que verifica el checksum SHA-256 antes de deserializar el payload.
 
-La Fase 04 reemplazo el checksum reservado en cero de la Fase 03 por un checksum SHA-256 real calculado sobre el payload serializado.
+La Fase 05 no agrega una nueva capacidad central al formato de archivo. Convierte la implementacion de Fase 04 en un crate mas publico, revisable y verificable mediante mejoras de documentacion, ejemplos, visibilidad de QA y preparacion de CI.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -483,7 +645,7 @@ La Fase 04 reemplazo el checksum reservado en cero de la Fase 03 por un checksum
 
 ### Alcance
 
-rustensor esta planificado como un formato pequeno, nativo de Rust, para checkpoints.
+rustensor es un formato pequeno, nativo de Rust, para checkpoints.
 
 El objetivo es guardar todo lo necesario para describir y recuperar un checkpoint de modelo dentro de un unico archivo `.rten`:
 
@@ -558,32 +720,46 @@ Implementado en Fase 04:
 - Pruebas defensivas de corrupcion y truncamiento.
 - 12 tests de integridad.
 - Documentacion de que integridad no es autenticidad.
-Planificado para fases futuras:
 
-- Evidencia publica de QA.
-- GitHub Actions CI.
-- Preparacion de release crates.io.
+Implementado en Fase 05:
+
+- README publico actualizado para revision.
+- Alcance de documentacion publica consolidado.
+- GitHub Actions CI planificado para formato, check, clippy, tests, docs y ejemplos.
+- Ejemplos ejecutables planificados para guardar y cargar checkpoints.
+- QA local ahora incluye `cargo doc --no-deps`.
+- Archivos `.rten` generados quedan fuera de control de versiones.
+
+Planificado para Fase 06:
+
+- Preparacion del paquete para crates.io.
+- `cargo package`.
+- `cargo publish --dry-run`.
+- Revision manual de release.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
 ---
 
+<a id="que-es-rustensor-es"></a>
+
+### Que es rustensor
+
+rustensor es:
+
+- un crate Rust de libreria;
+- un contenedor binario pequeno para checkpoints;
+- un formato simple de archivo `.rten`;
+- un formato con header fijo de 48 bytes;
+- un serializador y deserializador de checkpoints;
+- una capa de validacion para metadata y shapes tensoriales;
+- un lector defensivo para rechazar archivos corruptos o inconsistentes;
+- un proyecto Rust auditable para portafolio tecnico.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
 ---
 
-<a id="verificacion-de-integridad-es"></a>
-
-### Verificacion de integridad
-
-rustensor almacena un checksum SHA-256 del payload serializado dentro del header `.rten`.
-
-El checksum se calcula solamente sobre el payload, no sobre el header. Esto evita hashing circular y permite interpretar el header fijo antes de leer el payload completo.
-
-La verificacion de integridad SHA-256 detecta corrupcion accidental o modificacion no intencional. No es una firma digital y no prueba la autenticidad del archivo.
-
-Para autenticidad, un diseno futuro requeriria HMAC, firmas digitales u otro mecanismo de confianza fuera del alcance actual de v0.1.0.
-
-<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 <a id="lo-que-rustensor-no-hace-es"></a>
 
 ### Lo que rustensor no hace
@@ -612,22 +788,53 @@ La verificacion de integridad esta implementada con SHA-256 sobre el payload, pe
 
 ---
 
-<a id="api-publica-actual-es"></a>
+<a id="layout-del-archivo-rten-es"></a>
 
-### API publica actual
+### Layout del archivo RTEN
 
-La Fase 03 expone el modelo de checkpoint en memoria, la identidad del header RTEN y la API publica de guardado/carga.
+Un archivo `.rten` tiene dos partes principales:
+
+```text
+[0..48]   header RTEN fijo
+[48..]    payload serializado del checkpoint
+```
+
+El header fijo de 48 bytes usa este layout:
+
+```text
+[0..4]    magic bytes: RTEN
+[4..6]    version de formato: u16 little-endian
+[6..8]    flags: u16 little-endian
+[8..16]   longitud del payload: u64 little-endian
+[16..48]  checksum SHA-256 del payload
+```
+
+El payload contiene un `ModelCheckpoint` serializado.
+
+El checksum se calcula solamente sobre el payload, no sobre el header.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="uso-basico-es"></a>
+
+### Uso basico
 
 ```rust
 use rustensor::{load_checkpoint, save_checkpoint, ModelCheckpoint, ModelMetadata, WeightLayer};
 
 fn main() -> rustensor::Result<()> {
-    let metadata = ModelMetadata::new("demo-model", "linear", "0.1.0")?;
+    let metadata = ModelMetadata::new(
+        "demo-model".to_string(),
+        "linear".to_string(),
+        "0.1.0".to_string(),
+    )?;
 
     let layer = WeightLayer::f32(
-        "linear.weight",
+        "dense.weight".to_string(),
         vec![2, 2],
-        vec![0.10, 0.20, 0.30, 0.40],
+        vec![0.1, 0.2, 0.3, 0.4],
     )?;
 
     let mut checkpoint = ModelCheckpoint::new(metadata);
@@ -637,10 +844,65 @@ fn main() -> rustensor::Result<()> {
 
     let loaded = load_checkpoint("demo_model.rten")?;
 
+    assert_eq!(loaded.metadata.model_name, "demo-model");
     assert_eq!(loaded.layers.len(), 1);
 
     Ok(())
 }
+```
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="verificacion-de-integridad-es"></a>
+
+### Verificacion de integridad
+
+rustensor almacena un checksum SHA-256 del payload serializado dentro del header `.rten`.
+
+El checksum se calcula solamente sobre el payload, no sobre el header. Esto evita hashing circular y permite interpretar el header fijo antes de leer el payload completo.
+
+Al guardar un checkpoint:
+
+1. El checkpoint se valida.
+2. El payload del checkpoint se serializa.
+3. Se calcula SHA-256 sobre el payload.
+4. Se escribe el header RTEN con la longitud del payload y el checksum.
+5. Se escriben el header y el payload en disco.
+
+Al cargar un checkpoint:
+
+1. El archivo se lee desde disco.
+2. El header RTEN fijo se decodifica.
+3. Se verifican magic bytes, version, flags y longitud del payload.
+4. Se extrae el payload.
+5. Se recalcula el checksum SHA-256.
+6. El checksum del header se compara con el checksum recalculado.
+7. El payload se decodifica.
+8. El checkpoint decodificado se valida.
+
+La verificacion de integridad SHA-256 detecta corrupcion accidental o modificacion no intencional.
+No es una firma digital y no prueba la autenticidad del archivo.
+
+Para autenticidad, un diseno futuro requeriria HMAC, firmas digitales u otro mecanismo de confianza fuera del alcance actual de v0.1.0.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="api-publica-actual-es"></a>
+
+### API publica actual
+
+La API publica expone el modelo de checkpoint en memoria, la identidad del header RTEN y la API de guardado/carga.
+
+```rust
+use rustensor::{load_checkpoint, save_checkpoint};
+
+save_checkpoint("model.rten", &checkpoint)?;
+
+let loaded = load_checkpoint("model.rten")?;
 ```
 
 API actual:
@@ -656,7 +918,7 @@ API actual:
 | `TensorData` | Enum de datos tensoriales soportados. |
 | `ModelCheckpoint` | Estructura raiz del checkpoint en memoria. |
 | `save_checkpoint()` | Escribe un checkpoint validado en un archivo `.rten`. |
-| `load_checkpoint()` | Lee un archivo `.rten`, valida su header y decodifica el checkpoint. |
+| `load_checkpoint()` | Lee un archivo `.rten`, valida su header, verifica checksum y decodifica el checkpoint. |
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -670,8 +932,8 @@ La documentacion tecnica adicional esta disponible en la carpeta docs.
 
 | Documento | Descripcion |
 |---|---|
-| `docs/ARCHITECTURE.md` | Describe la arquitectura prevista y los limites de alcance. |
-| `docs/CRATE_FLOW.md` | Explica el flujo actual del crate y el flujo objetivo futuro. |
+| `docs/ARCHITECTURE.md` | Describe la arquitectura y los limites de alcance. |
+| `docs/CRATE_FLOW.md` | Explica el flujo de guardado/carga del crate. |
 | `docs/REVIEWER_GUIDE.md` | Guia corta para revisores, reclutadores o lectores tecnicos. |
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
@@ -682,10 +944,13 @@ La documentacion tecnica adicional esta disponible en la carpeta docs.
 
 ### Estructura del proyecto
 
-Estructura actual de Fase 03:
+Estructura esperada de Fase 05:
 
 ```text
 rustensor/
+|-- .github/
+|   +-- workflows/
+|       +-- rust.yml
 |-- Cargo.toml
 |-- README.md
 |-- CHANGELOG.md
@@ -698,10 +963,14 @@ rustensor/
 |   |-- ARCHITECTURE.md
 |   |-- CRATE_FLOW.md
 |   +-- REVIEWER_GUIDE.md
+|-- examples/
+|   |-- save_checkpoint.rs
+|   +-- load_checkpoint.rs
 |-- src/
 |   |-- checkpoint.rs
 |   |-- error.rs
 |   |-- format.rs
+|   |-- integrity.rs
 |   |-- lib.rs
 |   |-- metadata.rs
 |   |-- reader.rs
@@ -711,10 +980,9 @@ rustensor/
     |-- checkpoint_io_test.rs
     |-- checkpoint_model_test.rs
     |-- format_header_test.rs
+    |-- integrity_test.rs
     +-- smoke_test.rs
 ```
-
-Los archivos futuros se agregaran solamente cuando la fase correspondiente lo requiera.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -724,19 +992,45 @@ Los archivos futuros se agregaran solamente cuando la fase correspondiente lo re
 
 ### Desarrollo
 
-Comandos basicos de validacion:
+QA local recomendado:
 
 ```powershell
 cargo fmt
 cargo fmt --check
-cargo check
-cargo clippy -- -D warnings
+cargo check --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo test
 cargo doc --no-deps
+cargo run --example save_checkpoint
+cargo run --example load_checkpoint
 git status --short
 ```
 
-El proyecto se desarrolla fase por fase. Cada fase debe pasar QA local antes de cerrarse.
+El proyecto se desarrolla fase por fase.
+Cada fase debe pasar QA local antes de cerrarse.
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="github-actions-es"></a>
+
+### GitHub Actions
+
+La Fase 05 agrega un workflow Rust CI en:
+
+```text
+.github/workflows/rust.yml
+```
+
+El workflow valida:
+
+- formato;
+- compilacion;
+- Clippy;
+- tests;
+- documentacion;
+- ejemplos ejecutables.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -746,9 +1040,9 @@ El proyecto se desarrolla fase por fase. Cada fase debe pasar QA local antes de 
 
 ### Cobertura actual de pruebas
 
-Resultado actual despues de Fase 03:
+Resultado esperado actual despues de Fase 05:
 
-    42 tests passing
+    54 tests passing
 
 Grupos actuales de pruebas:
 
@@ -757,8 +1051,9 @@ Grupos actuales de pruebas:
 | Fase 00 | 2 | Smoke tests del crate. |
 | Fase 01 | 15 | Identidad del header RTEN, encode/decode y validacion defensiva. |
 | Fase 02 | 15 | Metadata, capas F32, shapes, datos tensoriales, duplicados y limite de capas. |
-| Fase 03 | 10 | Round-trip de archivos RTEN, validaciones defensivas del reader y checksum reservado antes de Fase 04. |
+| Fase 03 | 10 | Round-trip de archivos RTEN y validaciones defensivas del reader. |
 | Fase 04 | 12 | Helpers SHA-256, verificacion de checksum, corrupcion y truncamiento. |
+| Fase 05 | 0 | Documentacion publica, ejemplos, QA y CI. |
 
 Total planificado para el proyecto:
 
@@ -772,6 +1067,23 @@ Total planificado para el proyecto:
 | Fase 05 | 0 nuevos |
 | Fase 06 | 0 nuevos |
 | Total | 54 |
+
+<p align="right">(<a href="#readme-top">volver arriba</a>)</p>
+
+---
+
+<a id="limitaciones-es"></a>
+
+### Limitaciones
+
+rustensor no entrena modelos.
+rustensor no ejecuta inferencia.
+rustensor no implementa autograd.
+rustensor no implementa ONNX.
+rustensor no reemplaza GGUF ni SafeTensors.
+rustensor no implementa tokenizers.
+rustensor no provee firmas digitales.
+La verificacion SHA-256 de rustensor detecta corrupcion accidental, pero no prueba autenticidad.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -799,7 +1111,7 @@ Total planificado para el proyecto:
 
 ### Checklist de release futuro
 
-No es requerido para cerrar Fase 03, pero queda planificado para un release futuro:
+Planificado para Fase 06:
 
 - README completo.
 - CHANGELOG actualizado.

@@ -1,25 +1,47 @@
-﻿# Architecture - rustensor
+﻿# Architecture
 
-## Purpose
+rustensor stores model checkpoint descriptors in `.rten` files.
 
-rustensor is intended to be a small Rust-native checkpoint format.
+An `.rten` file has two main parts:
 
-The project will evolve phase by phase. In Phase 00, only the base crate
-structure is created.
+1. A fixed 48-byte header.
+2. A serialized checkpoint payload.
 
-## Scope
+The header contains:
 
-The crate is planned as a library crate, not as a framework.
+- magic bytes: `RTEN`
+- format version
+- reserved flags
+- payload length
+- SHA-256 checksum of the payload
 
-It will not include training, inference, HTTP, database access, GPU support or
-cryptographic authenticity in version 0.1.0.
+The payload contains:
 
-## Planned internal direction
+- model metadata
+- tensor layer descriptors
+- tensor shape
+- tensor data
 
-Future phases will introduce:
+The checksum is calculated only over the payload.
 
-- RTEN binary identity.
-- Checkpoint metadata.
-- Tensor weight representation.
-- Read and write support.
-- Integrity verification.
+## Design goals
+
+rustensor is designed to be:
+
+- small;
+- Rust-native;
+- auditable;
+- versioned;
+- defensive during loading;
+- honest about scope.
+
+## Scope boundaries
+
+rustensor does not train models.
+rustensor does not run inference.
+rustensor does not implement autograd.
+rustensor does not replace ONNX, GGUF or SafeTensors.
+rustensor does not provide authenticity guarantees.
+
+SHA-256 detects accidental corruption.
+It does not prove who created the file.

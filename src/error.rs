@@ -1,3 +1,7 @@
+//! Error types used by rustensor.
+//!
+//! This module defines controlled errors for format validation, checkpoint
+//! validation, I/O, serialization and integrity verification.
 use std::fmt;
 
 pub type Result<T> = std::result::Result<T, RustensorError>;

@@ -1,101 +1,57 @@
 ﻿# Changelog
 
-## 0.1.0 - Phase 04
+All notable changes to this project will be documented in this file.
+
+## [0.1.0] - 2026-06-18
 
 ### Added
 
-- Added SHA-256 payload integrity verification.
-- Added checksum writing in `.rten` headers.
-- Added checksum verification during checkpoint loading.
-- Added manual SHA-256 hex formatting without external `hex` dependency.
-- Added constant-time style checksum comparison without external dependency.
-- Added corruption and truncation tests for `.rten` files.
+- Added initial Rust library crate structure.
+- Added dual MIT OR Apache-2.0 license files.
+- Added fixed 48-byte RTEN header format.
+- Added `RTEN` magic bytes.
+- Added explicit format version, reserved flags, payload length and checksum fields.
+- Added defensive RTEN header encoding and decoding.
+- Added checkpoint metadata model.
+- Added deterministic extra metadata storage.
+- Added F32 tensor layer model.
+- Added tensor shape and data length validation.
+- Added top-level `ModelCheckpoint`.
+- Added duplicate layer name validation.
+- Added `.rten` checkpoint writer.
+- Added `.rten` checkpoint reader.
+- Added postcard payload serialization.
+- Added SHA-256 payload checksum generation.
+- Added SHA-256 payload checksum verification.
+- Added manual SHA-256 hex formatting without an external `hex` crate.
+- Added constant-time style checksum comparison without an external dependency.
+- Added corruption and truncation tests.
+- Added public README documentation for Phase 05.
+- Added public documentation scope for architecture, crate flow and reviewer guidance.
+- Added executable examples for saving and loading checkpoints.
+- Added GitHub Actions CI for formatting, check, Clippy, tests, docs and examples.
+- Added local QA command set including `cargo doc --no-deps`.
 
 ### Changed
 
-- Replaced the Phase 03 reserved zero checksum with a real SHA-256 checksum over the serialized payload.
-- Updated checkpoint I/O tests to expect defensive integrity verification before payload decoding.
-
-### Security
-
-- Documented that SHA-256 detects accidental corruption or unintended modification.
-- Documented that SHA-256 is not a digital signature and does not prove file authenticity.
-
-## 0.1.0 - Phase 03
-
-### Added
-
-- `save_checkpoint` public API.
-- `load_checkpoint` public API.
-- `postcard` dependency with `use-std` feature.
-- Postcard-based payload serialization.
-- Defensive `.rten` file reader.
-- Payload length validation against the real file size.
-- Reserved checksum zero validation for Phase 03.
-- Round-trip checkpoint I/O tests.
-- Reader error tests for truncated files, invalid magic bytes, unsupported versions, invalid flags, mismatched payload length, invalid payload codec and non-zero reserved checksum.
-- Header test confirming that Phase 03 writes RTEN files with a zero reserved checksum.
-
-### Scope
-
-- This phase implements `.rten` file writing and reading with a reserved zero checksum.
-- This phase does not implement SHA-256 integrity yet.
-
-## 0.1.0 - Phase 02
-
-### Added
-
-- `serde` with derive support for checkpoint data structures.
-- `ModelMetadata` with required model fields, optional descriptive fields and deterministic `BTreeMap` extra metadata.
-- `TensorDType::F32` and `TensorData::F32(Vec<f32>)`.
-- `WeightLayer` with validation for layer name, shape, element count, tensor length and finite F32 values.
-- `ModelCheckpoint` with metadata, layers, duplicate-name validation and maximum layer count validation.
-- 15 checkpoint model tests.
-
-### Changed
-
-- Public crate exports now include checkpoint model types and constants.
-- `RustensorError` now includes semantic errors for invalid metadata, layers, tensor shapes and tensor data.
-
-### Scope
-
-- This phase only defines and validates the checkpoint model in memory.
-- This phase does not implement `.rten` file writing, `.rten` file reading, payload serialization or SHA-256 integrity.
-
-## 0.1.0 - Phase 01
-
-### Added
-
-- Initial `.rten` fixed header layout.
-- RTEN magic bytes.
-- Format version constant.
-- Reserved flags field.
-- Payload length field.
-- Checksum field stored in the header.
-- `RtenHeader` model.
-- `RtenHeader::new()`.
-- Header encoding support.
-- Header decoding support.
-- Defensive format errors.
-- Header round-trip tests.
-- Validation tests for invalid magic bytes, unsupported versions, non-zero flags and oversized payloads.
+- Updated README status from Phase 04 to Phase 05.
+- Updated README badges to reflect Phase 05 public QA, documentation and CI work.
+- Updated README project structure to include Phase 05 expected files.
+- Updated README test coverage to the official accumulated total of 54 tests.
+- Updated README to document RTEN file layout in English and Spanish.
+- Updated README to document basic usage in English and Spanish.
+- Updated README to explain integrity verification flow in English and Spanish.
+- Updated README to document project limitations in English and Spanish.
+- Updated README release checklist to point toward Phase 06.
 
 ### Notes
 
-- Phase 01 does not implement payload serialization yet.
-- Phase 01 does not write or read `.rten` files yet.
-- Phase 01 does not calculate SHA-256 yet.
-- Phase 01 intentionally uses no external dependencies.
-
-## 0.1.0 - Phase 00
-
-### Added
-
-- Initial Rust crate structure.
-- Base README.
-- Initial project documentation.
-- Dual MIT OR Apache-2.0 license.
-- Minimal public crate API.
-- Smoke tests.
-- Local Git identity verification step.
+- Internal development phases were used to build the crate incrementally.
+- The public release is identified by SemVer version `0.1.0`.
+- Phase 05 does not add a new core file-format capability.
+- Phase 05 consolidates evidence, documentation, examples, QA and CI for public review.
+- rustensor remains a small Rust-native checkpoint format.
+- rustensor does not train models, run inference, implement autograd, replace ONNX, replace GGUF or replace SafeTensors.
+- SHA-256 verification detects accidental corruption but does not prove authenticity.
+- HMAC, signatures and authenticity mechanisms remain outside the scope of `0.1.0`.
 

@@ -1,3 +1,7 @@
+//! Tensor weight layer definitions.
+//!
+//! This module defines supported tensor data, tensor dtype metadata and
+//! validation rules for weight layers.
 use crate::error::{Result, RustensorError};
 use serde::{Deserialize, Serialize};
 

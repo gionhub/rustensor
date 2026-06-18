@@ -1,21 +1,59 @@
-﻿# Reviewer Guide - rustensor
+﻿# Reviewer Guide
 
-## Phase 00 review checklist
+rustensor demonstrates a small binary format implemented in Rust with:
 
-A reviewer should confirm that:
+- fixed binary header design
+- explicit format versioning
+- defensive decoding
+- typed checkpoint metadata
+- F32 tensor layer support
+- tensor shape validation
+- payload length validation
+- SHA-256 payload integrity verification
+- executable examples
+- automated QA through GitHub Actions
 
-- The project is a Rust library crate.
-- Cargo metadata is present.
-- README explains the project honestly.
-- CHANGELOG starts at version 0.1.0.
-- MIT and Apache-2.0 license files exist.
-- Base docs exist under docs/.
-- No future phase functionality has been implemented.
-- The repository remains small and easy to inspect.
+This crate is intentionally small.
 
-## Commands
+It does not train models.
+It does not run inference.
+It does not replace ONNX, GGUF or SafeTensors.
 
-    cargo fmt --check
-    cargo check
-    cargo clippy -- -D warnings
-    cargo test
+Its value is in format design, validation, integrity checking and auditable Rust code.
+
+## Recommended review commands
+
+```powershell
+cargo fmt --check
+cargo check --all-targets
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo doc --no-deps
+cargo run --example save_checkpoint
+cargo run --example load_checkpoint
+```
+
+## What to review first
+
+Recommended files:
+
+- `src/format.rs`
+- `src/checkpoint.rs`
+- `src/weights.rs`
+- `src/writer.rs`
+- `src/reader.rs`
+- `src/integrity.rs`
+- `tests/format_header_test.rs`
+- `tests/checkpoint_model_test.rs`
+- `tests/checkpoint_io_test.rs`
+- `tests/integrity_test.rs`
+
+## Security note
+
+rustensor currently provides integrity verification, not authenticity.
+
+SHA-256 can detect accidental corruption or unintended modification.
+It does not prove file origin.
+
+Authenticity would require HMAC, digital signatures or another trust mechanism.
+Those mechanisms are outside the scope of version `0.1.0`.

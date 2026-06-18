@@ -1,4 +1,8 @@
-﻿use std::ops::Range;
+//! RTEN binary format definitions.
+//!
+//! This module defines the fixed 48-byte `.rten` header, format constants,
+//! encoding and defensive decoding rules.
+use std::ops::Range;
 
 use crate::error::{Result, RustensorError};
 

@@ -1,3 +1,6 @@
+//! Checkpoint model definitions.
+//!
+//! This module defines the top-level checkpoint structure used by rustensor.
 use crate::error::{Result, RustensorError};
 use crate::metadata::ModelMetadata;
 use crate::weights::WeightLayer;
