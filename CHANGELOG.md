@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -34,10 +34,10 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Updated README status from Phase 04 to Phase 05.
-- Updated README badges to reflect Phase 05 public QA, documentation and CI work.
-- Updated README project structure to include Phase 05 expected files.
-- Updated README test coverage to the official accumulated total of 54 tests.
+- Updated README status and scope from Phase 05 to Phase 06 for crates.io preparation.
+- Updated README badges to reflect Phase 06 crates.io preparation.
+- Updated README project structure to reflect the current Phase 06 release candidate layout.
+- Updated README test coverage to keep the official accumulated total of 54 tests through Phase 06.
 - Updated README to document RTEN file layout in English and Spanish.
 - Updated README to document basic usage in English and Spanish.
 - Updated README to explain integrity verification flow in English and Spanish.

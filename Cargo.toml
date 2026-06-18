@@ -2,12 +2,19 @@
 name = "rustensor"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.85"
 description = "Small Rust-native checkpoint format for model metadata and tensor weights."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/gionhub/rustensor"
+homepage = "https://github.com/gionhub/rustensor"
+documentation = "https://docs.rs/rustensor"
 keywords = ["checkpoint", "tensor", "ml", "format", "rust"]
 categories = ["encoding", "data-structures"]
+exclude = [
+    "target/",
+    "*.rten",
+]
 
 [dependencies]
 postcard = { version = "1", features = ["use-std"] }

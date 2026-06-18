@@ -1,4 +1,4 @@
-﻿<a id="readme-top"></a>
+<a id="readme-top"></a>
 
 <div align="center">
 
@@ -6,7 +6,7 @@
 [![Crate](https://img.shields.io/badge/Library-Crate-8B4513?style=for-the-badge)](#scope-en)
 [![Format](https://img.shields.io/badge/Format-.rten-316192?style=for-the-badge)](#rten-file-layout-en)
 [![Release](https://img.shields.io/badge/Release-0.1.0-2ea44f?style=for-the-badge)](#status-en)
-[![Phase](https://img.shields.io/badge/Phase-05_Public_QA_Docs_CI-5f4b8b?style=for-the-badge)](#status-en)
+[![Phase](https://img.shields.io/badge/Phase-06_Crates_IO_Preparation-5f4b8b?style=for-the-badge)](#status-en)
 [![License](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-green?style=for-the-badge)](#license-en)
 
 <h1 align="center">rustensor</h1>
@@ -58,7 +58,7 @@
 - [Current test coverage](#current-test-coverage-en)
 - [Limitations](#limitations-en)
 - [Future roadmap](#future-roadmap-en)
-- [Future release checklist](#future-release-checklist-en)
+- [Crates.io release preparation](#crates-io-release-preparation-en)
 - [License](#license-en)
 - [Contact](#contact-en)
 
@@ -70,13 +70,13 @@
 
 ### Status
 
-Release 0.1.0 is currently in Phase 05.
+Release 0.1.0 is currently in Phase 06.
 
-Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 added the in-memory checkpoint data model. Phase 03 added real `.rten` file writing and reading. Phase 04 added SHA-256 payload integrity verification. Phase 05 consolidates public documentation, executable examples, QA evidence and GitHub Actions CI.
+Phase 00 prepared the Rust library crate structure. Phase 01 defined the fixed 48-byte `.rten` header identity. Phase 02 added the in-memory checkpoint data model. Phase 03 added real `.rten` file writing and reading. Phase 04 added SHA-256 payload integrity verification. Phase 05 consolidated public documentation, executable examples, QA evidence and GitHub Actions CI. Phase 06 prepares the crate for crates.io publication through metadata review, package validation, publish dry-run and release tagging.
 
 At this stage, rustensor can build and validate model metadata, F32 tensor weight layers, complete in-memory checkpoints, write `.rten` files and read them back through a defensive loader that verifies the SHA-256 checksum before deserializing the payload.
 
-Phase 05 does not add a new core file-format capability. It turns the Phase 04 implementation into a more public, reviewable and testable crate by improving documentation, examples, QA visibility and CI preparation.
+Phase 06 does not add a new core file-format capability. It turns the Phase 05 public crate into a publishable release candidate by reviewing Cargo metadata, README, CHANGELOG, licenses, package contents, `cargo package`, `cargo publish --dry-run` and the `v0.1.0` release tag.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -171,12 +171,18 @@ Implemented in Phase 05:
 - Local QA now includes `cargo doc --no-deps`.
 - Generated `.rten` files are kept out of version control.
 
-Planned for Phase 06:
+Phase 06 release preparation:
 
-- crates.io package preparation.
-- `cargo package`.
-- `cargo publish --dry-run`.
-- Manual release review.
+- crates.io package metadata review.
+- MSRV declaration with `rust-version = "1.85"`.
+- README and CHANGELOG alignment for release `0.1.0`.
+- License files verification.
+- `.gitignore` verification for generated `.rten` files.
+- Package content review with `cargo package --list`.
+- Package validation with `cargo package`.
+- Publication validation with `cargo publish --dry-run`.
+- Release tag preparation with `v0.1.0`.
+- Real crates.io publication only after explicit manual confirmation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -385,7 +391,7 @@ Additional technical documentation is available in the docs folder.
 
 ### Project structure
 
-Expected Phase 05 structure:
+Current Phase 06 structure:
 
 ```text
 rustensor/
@@ -481,7 +487,7 @@ The workflow validates:
 
 ### Current test coverage
 
-Current expected result after Phase 05:
+Current expected result after Phase 06 QA:
 
     54 tests passing
 
@@ -495,6 +501,7 @@ Current test groups:
 | Phase 03 | 10 | RTEN file round-trip and defensive reader checks. |
 | Phase 04 | 12 | SHA-256 integrity helpers, checksum verification, corruption and truncation tests. |
 | Phase 05 | 0 | Public documentation, examples, QA and CI. |
+| Phase 06 | 0 | crates.io preparation, package validation and publish dry-run. |
 
 Planned total for the project:
 
@@ -548,21 +555,28 @@ rustensor SHA-256 verification detects accidental corruption but does not prove 
 
 ---
 
-<a id="future-release-checklist-en"></a>
+<a id="crates-io-release-preparation-en"></a>
 
-### Future release checklist
+### Crates.io release preparation
 
-Planned for Phase 06:
+Phase 06 prepares rustensor as a crates.io-ready release candidate.
 
-- README complete.
-- CHANGELOG updated.
-- Licenses present.
-- SemVer version reviewed.
+Before any real publication, the release must confirm:
+
+- README complete and aligned with release `0.1.0`.
+- CHANGELOG updated with public SemVer release wording.
+- Licenses present: `LICENSE-MIT` and `LICENSE-APACHE`.
+- Cargo metadata reviewed: version, edition, MSRV, license, description, repository, keywords and categories.
 - CI green.
 - Local QA green.
+- `cargo package --list` reviewed.
 - `cargo package` validated.
 - `cargo publish --dry-run` validated.
-- Manual crates.io publication reviewed.
+- Git status clean.
+- Release tag `v0.1.0` created and pushed when appropriate.
+- Real crates.io publication reviewed manually.
+
+Real publication with `cargo publish` is intentionally manual and must only happen after explicit confirmation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -617,7 +631,7 @@ Technical Lead:
 - [Cobertura actual de pruebas](#cobertura-actual-de-pruebas-es)
 - [Limitaciones](#limitaciones-es)
 - [Ruta futura](#ruta-futura-es)
-- [Checklist de release futuro](#checklist-de-release-futuro-es)
+- [Preparacion de release crates.io](#preparacion-de-release-crates-io-es)
 - [Licencia](#licencia-es)
 - [Contacto](#contacto-es)
 
@@ -629,13 +643,13 @@ Technical Lead:
 
 ### Estado
 
-Release 0.1.0 se encuentra actualmente en Fase 05.
+Release 0.1.0 se encuentra actualmente en Fase 06.
 
-La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrego el modelo de datos del checkpoint en memoria. La Fase 03 agrego escritura y lectura real de archivos `.rten`. La Fase 04 agrego verificacion de integridad SHA-256 sobre el payload. La Fase 05 consolida documentacion publica, ejemplos ejecutables, evidencia de QA y GitHub Actions CI.
+La Fase 00 preparo la estructura del crate Rust. La Fase 01 definio la identidad del header fijo `.rten` de 48 bytes. La Fase 02 agrego el modelo de datos del checkpoint en memoria. La Fase 03 agrego escritura y lectura real de archivos `.rten`. La Fase 04 agrego verificacion de integridad SHA-256 sobre el payload. La Fase 05 consolido documentacion publica, ejemplos ejecutables, evidencia de QA y GitHub Actions CI. La Fase 06 prepara el crate para publicacion en crates.io mediante revision de metadata, validacion de paquete, publish dry-run y tag de release.
 
 En este punto, rustensor puede construir y validar metadata de modelo, capas de pesos tensoriales F32, checkpoints completos en memoria, escribir archivos `.rten` y leerlos nuevamente mediante un loader defensivo que verifica el checksum SHA-256 antes de deserializar el payload.
 
-La Fase 05 no agrega una nueva capacidad central al formato de archivo. Convierte la implementacion de Fase 04 en un crate mas publico, revisable y verificable mediante mejoras de documentacion, ejemplos, visibilidad de QA y preparacion de CI.
+La Fase 06 no agrega una nueva capacidad central al formato de archivo. Convierte el crate publico de Fase 05 en un candidato de release publicable mediante revision de Cargo metadata, README, CHANGELOG, licencias, contenido del paquete, `cargo package`, `cargo publish --dry-run` y tag `v0.1.0`.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -730,12 +744,18 @@ Implementado en Fase 05:
 - QA local ahora incluye `cargo doc --no-deps`.
 - Archivos `.rten` generados quedan fuera de control de versiones.
 
-Planificado para Fase 06:
+Preparacion de release en Fase 06:
 
-- Preparacion del paquete para crates.io.
-- `cargo package`.
-- `cargo publish --dry-run`.
-- Revision manual de release.
+- Revision de metadata del paquete para crates.io.
+- Declaracion de MSRV con `rust-version = "1.85"`.
+- Alineacion de README y CHANGELOG para release `0.1.0`.
+- Verificacion de archivos de licencia.
+- Verificacion de `.gitignore` para archivos `.rten` generados.
+- Revision de contenido del paquete con `cargo package --list`.
+- Validacion del paquete con `cargo package`.
+- Validacion de publicacion con `cargo publish --dry-run`.
+- Preparacion del tag de release `v0.1.0`.
+- Publicacion real en crates.io solamente con confirmacion manual explicita.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
@@ -944,7 +964,7 @@ La documentacion tecnica adicional esta disponible en la carpeta docs.
 
 ### Estructura del proyecto
 
-Estructura esperada de Fase 05:
+Estructura actual de Fase 06:
 
 ```text
 rustensor/
@@ -1040,7 +1060,7 @@ El workflow valida:
 
 ### Cobertura actual de pruebas
 
-Resultado esperado actual despues de Fase 05:
+Resultado esperado actual despues del QA de Fase 06:
 
     54 tests passing
 
@@ -1054,6 +1074,7 @@ Grupos actuales de pruebas:
 | Fase 03 | 10 | Round-trip de archivos RTEN y validaciones defensivas del reader. |
 | Fase 04 | 12 | Helpers SHA-256, verificacion de checksum, corrupcion y truncamiento. |
 | Fase 05 | 0 | Documentacion publica, ejemplos, QA y CI. |
+| Fase 06 | 0 | Preparacion crates.io, validacion de paquete y publish dry-run. |
 
 Total planificado para el proyecto:
 
@@ -1107,21 +1128,28 @@ La verificacion SHA-256 de rustensor detecta corrupcion accidental, pero no prue
 
 ---
 
-<a id="checklist-de-release-futuro-es"></a>
+<a id="preparacion-de-release-crates-io-es"></a>
 
-### Checklist de release futuro
+### Preparacion de release crates.io
 
-Planificado para Fase 06:
+La Fase 06 prepara rustensor como candidato de release listo para crates.io.
 
-- README completo.
-- CHANGELOG actualizado.
-- Licencias presentes.
-- Version SemVer revisada.
+Antes de cualquier publicacion real, el release debe confirmar:
+
+- README completo y alineado con release `0.1.0`.
+- CHANGELOG actualizado con version publica SemVer.
+- Licencias presentes: `LICENSE-MIT` y `LICENSE-APACHE`.
+- Metadata de Cargo revisada: version, edition, MSRV, licencia, descripcion, repositorio, keywords y categories.
 - CI en verde.
 - QA local en verde.
+- `cargo package --list` revisado.
 - `cargo package` validado.
 - `cargo publish --dry-run` validado.
-- Publicacion manual en crates.io revisada.
+- Estado Git limpio.
+- Tag de release `v0.1.0` creado y pusheado cuando corresponda.
+- Publicacion real en crates.io revisada manualmente.
+
+La publicacion real con `cargo publish` es intencionalmente manual y solo debe hacerse con confirmacion explicita.
 
 <p align="right">(<a href="#readme-top">volver arriba</a>)</p>
 
